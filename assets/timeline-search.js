@@ -1,7 +1,7 @@
 import { timelineEntries } from '../content/timeline/entries.js?v=20261108-video-headings-1';
 import { stopTimelineMotion } from './timeline-ui.js?v=20261027-performance-quality-1';
 
-import {loadTimelineGalleryData, openTimelineGallery} from './timeline-gallery.js?v=20261128-timeline-mobile-1';
+import {loadTimelineGalleryData, openTimelineGallery} from './timeline-gallery.js?v=20261128-timeline-swipe-1';
 import {normalizeTimelineSearch as normalize, parseTimelineSearchQuery, matchTimelineResult, timelineSearchResultMedia, timelineSearchNameSuggestion} from './timeline-search-match.js?v=20261108-video-headings-1';
 
 import {findTimelinePeople,timelinePerformers} from './timeline-search-people.js?v=20261108-video-headings-1';

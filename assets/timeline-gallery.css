@@ -395,6 +395,11 @@ body .timeline-overlay iframe:is(.timeline-video-player,.tg-video) { outline:non
   touch-action:pan-y pinch-zoom;
 }
 .tg-dialog[data-mobile-layout] .tg-stage canvas { touch-action:pan-y pinch-zoom; }
+.tg-stage.is-swiping .tg-poster {
+  height:var(--tg-swipe-current-height);
+  transform:translate3d(var(--tg-swipe-offset,0px),0,0);
+}
+.tg-stage .tg-swipe-neighbor { pointer-events:none; }
 .tg-dialog[data-mobile-layout] .tg-viewer:not(:empty) { padding:0 20px 20px; }
 .timeline-overlay .tg-dialog[data-mobile-controls] .tg-actions :is(.tg-close,.site-share-button) {
   top:calc(var(--tg-action-inset) - var(--tg-control-padding));
@@ -522,7 +527,7 @@ body .timeline-overlay iframe:is(.timeline-video-player,.tg-video) { outline:non
 
 @media (orientation:portrait) {
   .tg-dialog[data-mobile-layout] .tg-stage {
-    height:var(--tg-transition-height,auto);
+    height:var(--tg-swipe-height,var(--tg-transition-height,auto));
     aspect-ratio:var(--tg-mobile-ratio,4/3);
   }
   .tg-dialog[data-mobile-layout] :is(.tg-effect,.tg-mobile-fallback) {

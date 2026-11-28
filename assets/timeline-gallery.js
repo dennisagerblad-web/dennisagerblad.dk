@@ -357,7 +357,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   dialog.append(actions,header,viewer); overlay.append(dialog); document.body.append(overlay);
   let closed = false, index = 0, items = [], media = {}, descriptions = [], composites = {}, related = {}, drawing = null, request = 0;
   let frame = 0, transition = null, busy = false, startTouch = null, layoutFrame=0, autoplayTimer=0;
-  let scene = null, drag = null, paused = typeof options.autoplay==='boolean' ? !options.autoplay : explicitImage ? true : sharedSelection?.paused ?? false, rotationPointerPaused = null;
+  let scene = null, drag = null, swipe = null, paused = typeof options.autoplay==='boolean' ? !options.autoplay : explicitImage ? true : sharedSelection?.paused ?? false, rotationPointerPaused = null;
   let layoutKey, contentReady=false, detailsBeforeExpansion;
   const mobile = matchMedia('(max-width: 760px), (max-width: 1100px) and (max-height: 600px)');
   const portraitMobile = matchMedia('(max-width: 760px) and (orientation: portrait)');
@@ -658,7 +658,136 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     });
     return session;
   }
+  function clearSwipe() {
+    if (!swipe) return;
+    const gesture = swipe;
+    swipe = null;
+    if (gesture.id !== null && stage.hasPointerCapture(gesture.id)) stage.releasePointerCapture(gesture.id);
+    cancelAnimationFrame(gesture.frame);
+    gesture.side?.layer?.remove();
+    if (!gesture.horizontal) return;
+    stage.classList.remove('is-swiping');
+    for (const property of ['--tg-swipe-offset','--tg-swipe-height','--tg-swipe-current-height']) stage.style.removeProperty(property);
+    busy = false;
+    stage.setAttribute('aria-busy','false');
+  }
+  function finishSwipe(commit) {
+    const side = swipe.side;
+    clearSwipe();
+    if (commit) {
+      index = side.index;
+      setMobilePhotoRatio(side.image);
+      paint(side.layer,side.image.currentSrc || side.image.src);
+      announce();
+      prefetch();
+    }
+    scheduleAutoplay();
+  }
+  function drawSwipe(gesture, offset) {
+    const {side, width, height} = gesture;
+    gesture.offset = clamp(offset,-width,width);
+    stage.style.setProperty('--tg-swipe-offset',`${gesture.offset}px`);
+    if (!side?.layer) return;
+    side.layer.style.transform = `translate3d(${gesture.offset+side.direction*width}px,0,0)`;
+    if (gesture.portrait) {
+      const progress = Math.abs(gesture.offset)/width;
+      stage.style.setProperty('--tg-swipe-height',`${height+(side.height-height)*progress}px`);
+    }
+  }
+  function settleSwipe(gesture) {
+    const {side} = gesture;
+    if (gesture.commit && !side.layer && !side.failed) return;
+    const commit = gesture.commit && Boolean(side.layer);
+    const from = gesture.offset;
+    const to = commit ? -side.direction*gesture.width : 0;
+    const remaining = Math.abs(to-from);
+    if (reduced.matches || remaining < 1) { finishSwipe(commit); return; }
+    const duration = Math.min(160,60+remaining*.3);
+    const started = performance.now();
+    const animate = now => {
+      if (swipe !== gesture) return;
+      const progress = clamp((now-started)/duration,0,1);
+      drawSwipe(gesture,from+(to-from)*(1-(1-progress)**3));
+      if (progress < 1) gesture.frame = requestAnimationFrame(animate);
+      else finishSwipe(commit);
+    };
+    gesture.frame = requestAnimationFrame(animate);
+  }
+  function selectSwipeSide(gesture, direction) {
+    gesture.side?.layer?.remove();
+    stage.style.removeProperty('--tg-swipe-height');
+    const side = {direction, index:(index+direction+items.length)%items.length};
+    gesture.side = side;
+    imageAt(side.index).then(image => {
+      if (swipe !== gesture || gesture.side !== side) return;
+      side.image = image;
+      side.height = gesture.portrait ? gesture.width/photoRatio(image) : gesture.height;
+      const dpr = Math.min(devicePixelRatio || 1,2);
+      side.layer = composePhoto(image,Math.max(1,Math.round(gesture.width*dpr)),Math.max(1,Math.round(side.height*dpr)));
+      side.layer.className = 'tg-swipe-neighbor';
+      side.layer.setAttribute('aria-hidden','true');
+      side.layer.style.height = `${side.height}px`;
+      stage.insertBefore(side.layer,effectCanvas);
+      drawSwipe(gesture,gesture.offset);
+      if (gesture.id === null && gesture.commit) settleSwipe(gesture);
+    }).catch(() => {
+      if (swipe !== gesture || gesture.side !== side) return;
+      side.failed = true;
+      if (gesture.id === null && gesture.commit) settleSwipe(gesture);
+    });
+  }
+  function startSwipe(event) {
+    if (!event.isPrimary) {
+      if (event.pointerType === 'touch' && swipe) { clearSwipe(); pauseRotation(); }
+      return;
+    }
+    if (!drawing || items.length < 2 || event.button !== 0 || event.target.closest('button') || window.visualViewport?.scale > 1.01) return;
+    if (swipe?.horizontal) finishSwipe(swipe.commit && Boolean(swipe.side.layer));
+    swipe = {id:event.pointerId,x:event.clientX,y:event.clientY,started:performance.now(),offset:0,horizontal:false};
+  }
+  function updateSwipe(event) {
+    const gesture = swipe;
+    const dx = event.clientX-gesture.x;
+    const dy = event.clientY-gesture.y;
+    if (!gesture.horizontal) {
+      if (Math.abs(dy)>8 && Math.abs(dy)>Math.abs(dx)) { clearSwipe(); return; }
+      if (Math.abs(dx)<6 || Math.abs(dx)<Math.abs(dy)*1.3) return;
+      // Start from the painted slide and cancel any pending or active effect.
+      ++request;
+      cancelScene();
+      cancelAnimationFrame(frame);
+      clearTimeout(autoplayTimer);
+      effectCanvas.classList.remove('is-active');
+      index = Number(stage.dataset.index);
+      const bounds = stage.getBoundingClientRect();
+      Object.assign(gesture,{horizontal:true,width:bounds.width,height:bounds.height,portrait:portraitPhotoFlow()});
+      busy = true;
+      stage.setAttribute('aria-busy','true');
+      stage.style.setProperty('--tg-swipe-current-height',`${gesture.height}px`);
+      stage.classList.add('is-swiping');
+      stage.setPointerCapture(gesture.id);
+    }
+    const direction = dx < 0 ? 1 : -1;
+    if (dx && direction !== gesture.side?.direction) selectSwipeSide(gesture,direction);
+    drawSwipe(gesture,dx);
+  }
+  function releaseSwipe(event, cancelled) {
+    const gesture = swipe;
+    if (cancelled || !gesture.horizontal) {
+      clearSwipe();
+      if (gesture.horizontal) scheduleAutoplay();
+      return;
+    }
+    gesture.id = null;
+    if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+    const distance = Math.abs(gesture.offset);
+    const quickFlick = distance >= 24 && distance > (performance.now()-gesture.started)*.45;
+    gesture.commit = distance >= Math.min(50,gesture.width*.16) || quickFlick;
+    if (gesture.commit && gesture.side.direction < 0) pauseRotation();
+    settleSwipe(gesture);
+  }
   async function render(direction = 0, previousIndex = null) {
+    clearSwipe();
     const ticket = ++request;
     clearTimeout(autoplayTimer);
     cancelScene();
@@ -731,7 +860,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   }
   function cleanup() {
     if (closed) return;
-    closed = true; ++request; clearTimeout(autoplayTimer); cancelScene(); zoom.reset(); cancelAnimationFrame(frame); cancelAnimationFrame(layoutFrame); observer.disconnect(); headerObserver.disconnect();
+    closed = true; ++request; clearTimeout(autoplayTimer); clearSwipe(); cancelScene(); zoom.reset(); cancelAnimationFrame(frame); cancelAnimationFrame(layoutFrame); observer.disconnect(); headerObserver.disconnect();
     transition?.destroy(); cache.clear(); reduced.removeEventListener('change',motionPreferenceChanged); window.removeEventListener('keydown',keydown,true);
     mobile.removeEventListener('change',resize); window.removeEventListener('resize',resize); window.visualViewport?.removeEventListener('resize',resizeVisualViewport); overlay.remove();
     if (root) root.inert = oldInert;
@@ -746,12 +875,13 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   window.addEventListener('keydown',keydown,true); mobile.addEventListener('change',resize); window.addEventListener('resize',resize); window.visualViewport?.addEventListener('resize',resizeVisualViewport);
   overlay.addEventListener('click',event => { if (event.target === overlay) cleanup(); });
   stage.addEventListener('pointerdown',event => {
-    if (hasMobilePhotos() && event.pointerType === 'touch') return;
+    if (hasMobilePhotos()) { startSwipe(event); return; }
     if (group !== 'live' || busy || items.length < 2 || !drawing || zoom.isZoomed() || zoom.isPinching() || !event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
     drag = { id:event.pointerId, x:event.clientX, y:event.clientY, width:stage.clientWidth, horizontal:false };
     stage.setPointerCapture(event.pointerId);
   });
   stage.addEventListener('pointermove',event => {
+    if (swipe?.id === event.pointerId) { updateSwipe(event); return; }
     if (!drag || drag.id !== event.pointerId) return;
     const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
     if (!drag.horizontal) {
@@ -766,6 +896,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     if (scene.ready && scene.animated) drawScene(scene);
   });
   function releaseDrag(event, cancelled = false) {
+    if (swipe?.id === event.pointerId) { releaseSwipe(event,cancelled); return; }
     if (!drag || drag.id !== event.pointerId) return;
     const pointer=drag.id; drag=null;
     if (stage.hasPointerCapture(pointer)) stage.releasePointerCapture(pointer);
@@ -775,14 +906,14 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   stage.addEventListener('pointercancel',event => releaseDrag(event,true));
   stage.addEventListener('lostpointercapture',event => releaseDrag(event,true));
   stage.addEventListener('touchstart',event => {
-    if (hasMobilePhotos() && event.touches.length > 1) pauseRotation();
-    if (hasMobilePhotos() || group !== 'live') {
-      startTouch = event.touches.length === 1 && !(hasMobilePhotos() && event.target.closest('button'))
-        ? [event.touches[0].clientX,event.touches[0].clientY] : null;
+    if (hasMobilePhotos()) {
+      if (event.touches.length > 1) { clearSwipe(); pauseRotation(); }
+      return;
     }
+    if (group !== 'live') startTouch = event.touches.length === 1 ? [event.touches[0].clientX,event.touches[0].clientY] : null;
   },{passive:true});
   stage.addEventListener('touchend',event => {
-    if (!startTouch || zoom.isZoomed() || zoom.isPinching() || (hasMobilePhotos() && window.visualViewport?.scale > 1.01)) {
+    if (hasMobilePhotos() || !startTouch || zoom.isZoomed() || zoom.isPinching()) {
       startTouch=null; return;
     }
     const dx=event.changedTouches[0].clientX-startTouch[0],dy=event.changedTouches[0].clientY-startTouch[1];
@@ -791,7 +922,10 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   },{passive:true});
   stage.addEventListener('touchcancel',() => { startTouch=null; });
   effectCanvas.addEventListener('webglcontextlost',event => {
-    event.preventDefault(); cancelAnimationFrame(frame); cancelScene(); effectCanvas.classList.remove('is-active'); busy=false; transition=null; stage.setAttribute('aria-busy','false'); scheduleAutoplay();
+    event.preventDefault();
+    transition=null;
+    if (swipe?.horizontal) return;
+    cancelAnimationFrame(frame); cancelScene(); effectCanvas.classList.remove('is-active'); busy=false; stage.setAttribute('aria-busy','false'); scheduleAutoplay();
   });
   const observer = new ResizeObserver(() => {
     if (scene || busy || stage.getAttribute('aria-busy') === 'true') return;
