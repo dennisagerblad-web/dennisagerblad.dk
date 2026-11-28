@@ -394,7 +394,7 @@ body .timeline-overlay iframe:is(.timeline-video-player,.tg-video) { outline:non
   aspect-ratio:auto;
   touch-action:pan-y pinch-zoom;
 }
-.tg-dialog[data-mobile-layout] .tg-stage canvas { touch-action:pan-y pinch-zoom; }
+.tg-dialog[data-mobile-layout] .tg-stage canvas { pointer-events:none; }
 .tg-stage.is-swiping .tg-poster {
   height:var(--tg-swipe-current-height);
   transform:translate3d(var(--tg-swipe-offset,0px),0,0);

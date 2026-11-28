@@ -904,7 +904,10 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   }
   stage.addEventListener('pointerup',event => releaseDrag(event));
   stage.addEventListener('pointercancel',event => releaseDrag(event,true));
-  stage.addEventListener('lostpointercapture',event => releaseDrag(event,true));
+  stage.addEventListener('lostpointercapture',event => {
+    // Touch can transfer implicit capture from a child to the slideshow.
+    if (event.target === stage) releaseDrag(event,true);
+  });
   stage.addEventListener('touchstart',event => {
     if (hasMobilePhotos()) {
       if (event.touches.length > 1) { clearSwipe(); pauseRotation(); }
