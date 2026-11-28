@@ -5,7 +5,7 @@ import {loadTimelineImage} from './timeline-image-loading.js?v=20261027-performa
    Paint adapted from paniq's MIT-licensed GL Transitions shader.
    See timeline-gallery-LICENSE.txt. No UI Initiative code is included. */
 import { timelineDate } from './timeline-ui.js?v=20261027-performance-quality-1';
-import { attachPinchZoom } from './pinch-zoom.js?v=20261009-search-zoom-2';
+import { attachPinchZoom } from './pinch-zoom.js?v=20261128-timeline-mobile-1';
 import { videoEmbedURL } from './video-embed-url.js?v=20261012-video-history-1';
 import { timelineEntries } from '../content/timeline/entries.js?v=20261108-video-headings-1';
 import { timelinePopupParagraphs, timelinePopupGroup, timelineGalleryDetails } from './timeline-popup-content.js?v=20261022-popup-texts-1';
@@ -138,7 +138,7 @@ function blurredBackdrop(image, w, h) {
   return canvas;
 }
 
-function compose(image, w, h, useBackdrop, displayRatio) {
+function compose(image, w, h, useBackdrop, displayRatio, background, alignTop = false) {
   const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d');
   const pixelRatio = Math.min(devicePixelRatio || 1, 2);
@@ -148,10 +148,13 @@ function compose(image, w, h, useBackdrop, displayRatio) {
     ctx.drawImage(blurredBackdrop(image, w, h), 0, 0, w, h);
     ctx.fillStyle = 'rgba(0,0,0,.36)';
     ctx.fillRect(0, 0, w, h);
+  } else if (background) {
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, w, h);
   }
   // Fit the sharp photograph to the available frame, also for smaller originals.
   const [x,y,iw,ih] = containRect(displayRatio || image.naturalWidth,displayRatio ? 1 : image.naturalHeight,frameWidth,frameHeight);
-  ctx.drawImage(image,x*pixelRatio,y*pixelRatio,iw*pixelRatio,ih*pixelRatio);
+  ctx.drawImage(image,x*pixelRatio,alignTop ? 0 : y*pixelRatio,iw*pixelRatio,ih*pixelRatio);
   return canvas;
 }
 
@@ -183,7 +186,7 @@ function createTransition(canvas) {
       uniform sampler2D flowBefore; uniform sampler2D flowAfter;
       uniform float progress; uniform float effect; uniform float direction;
       uniform float intensity;
-      uniform vec2 viewportSize;
+      uniform vec2 viewportSize; uniform vec2 morphAxis;
       float stretchHash(vec2 p) {
         return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);
       }
@@ -225,11 +228,10 @@ function createTransition(canvas) {
           // Arithmetic RGB mean, no external noise or blurred flow map.
           float oldLight=dot(texture2D(before,uv).rgb,vec3(1./3.));
           float newLight=dot(texture2D(after,uv).rgb,vec3(1./3.));
-          // UV y increases downward. Both lookups start above their visible
-          // pixels: the old moves down as p grows; the new rises into place
-          // as (1-p) shrinks. Black=0, white=30% at intensity .3.
-          vec2 a=vec2(uv.x,uv.y-direction*intensity*newLight*p);
-          vec2 b=vec2(uv.x,uv.y-direction*intensity*oldLight*(1.-p));
+          // For a forward horizontal shift, sampling right moves the old
+          // photo left. Sampling left starts the new photo offset to the right.
+          vec2 a=uv+morphAxis*(direction*intensity*newLight*p);
+          vec2 b=uv+vec2(-morphAxis.x,morphAxis.y)*(direction*intensity*oldLight*(1.-p));
           gl_FragColor=mix(texture2D(before,clamp(a,0.,1.)),texture2D(after,clamp(b,0.,1.)),p);
         } else {
           // Contrast between the two source photographs guides the reveal.
@@ -268,7 +270,7 @@ function createTransition(canvas) {
   } catch { destroy(); return null; }
   const progress = gl.getUniformLocation(program, 'progress');
   return {
-    prepare(before, after, effect, direction) {
+    prepare(before, after, effect, direction, horizontalMorph) {
       canvas.width = before.width; canvas.height = before.height; gl.viewport(0,0,canvas.width,canvas.height);
       // Low-pass only the displacement maps; source photos remain sharp.
       // Fine wall/cloth texture must not turn the transition into pixel noise.
@@ -286,6 +288,7 @@ function createTransition(canvas) {
       gl.uniform1f(gl.getUniformLocation(program, 'intensity'), clamp(preset.intensity,0,2));
       gl.uniform1f(gl.getUniformLocation(program, 'direction'), direction);
       gl.uniform2f(gl.getUniformLocation(program,'viewportSize'),canvas.clientWidth,canvas.clientHeight);
+      gl.uniform2f(gl.getUniformLocation(program,'morphAxis'),horizontalMorph ? 1 : 0,horizontalMorph ? 0 : -1);
     },
     draw(p) { gl.uniform1f(progress, p); gl.drawArrays(gl.TRIANGLES, 0, 6); }, destroy,
   };
@@ -305,7 +308,6 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   closeActive?.();
   const proportion=String(entry.archiveImageAspectRatio || '').split('/').map(Number);
   const displayRatio=proportion.length===2 && proportion.every(value=>value>0) ? proportion[0]/proportion[1] : undefined;
-  const composePhoto=(image,w,h,backdrop)=>compose(image,w,h,backdrop,displayRatio);
   const sharedSelection=readTimelinePhotoShare(location.search,entry);
   const explicitImage=options.initialImage || (requestedSearchImage?.key===timelineEntryKey(entry) && requestedSearchImage.expires>Date.now() ? requestedSearchImage.src : null);
   const searchImage=explicitImage || sharedSelection?.image;
@@ -332,6 +334,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   header.append(date, title, details);
   const close = button('×','Luk billedvisning', () => cleanup()); close.className = 'tg-close';
   const actions=el('div','tg-actions'); actions.append(close);
+  const mobileGallery = el('div', 'tg-mobile-gallery');
   const viewer = el('div','tg-viewer');
   const stage = el('div','tg-stage'); stage.setAttribute('role','group'); stage.setAttribute('aria-roledescription','karrusel');
   stage.dataset.effect=effectName;
@@ -355,17 +358,67 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   let closed = false, index = 0, items = [], media = {}, descriptions = [], composites = {}, related = {}, drawing = null, request = 0;
   let frame = 0, transition = null, busy = false, startTouch = null, layoutFrame=0, autoplayTimer=0;
   let scene = null, drag = null, paused = typeof options.autoplay==='boolean' ? !options.autoplay : explicitImage ? true : sharedSelection?.paused ?? false, rotationPointerPaused = null;
-  let layoutKey, contentReady=false;
+  let layoutKey, contentReady=false, detailsBeforeExpansion;
+  const mobile = matchMedia('(max-width: 760px), (max-width: 1100px) and (max-height: 600px)');
+  const portraitMobile = matchMedia('(max-width: 760px) and (orientation: portrait)');
+  const isTimelineMobile = () => mobile.matches && /^\/tidslinje(?:\/|$)/.test(location.pathname);
   const zoom = attachPinchZoom(stage, (scale,x,y) => {
     zoomImage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     stage.classList.toggle('is-zoomed', scale > 1.01);
-  }, () => { cancelScene(); startTouch = null; pauseRotation(); });
-  const mobile = matchMedia('(max-width: 760px), (max-width: 1100px) and (max-height: 600px)');
-  const portraitMobile = matchMedia('(max-width: 760px) and (orientation: portrait)');
+  }, () => { cancelScene(); startTouch = null; pauseRotation(); }, false, () => !isTimelineMobile());
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const cache = new Map();
   const compositeSources = new Map();
-  const shouldBackdrop = image => items.length > 1;
+  const hasMobilePhotos = () => dialog.hasAttribute('data-mobile-layout');
+  const shouldBackdrop = () => items.length > 1 && !hasMobilePhotos();
+  const portraitPhotoFlow = () => hasMobilePhotos() && portraitMobile.matches;
+  const photoRatio = image => displayRatio || image.naturalWidth / image.naturalHeight;
+  function composePhoto(image, width, height, topBackground) {
+    // The effects canvas is opaque. In landscape, bake in the same background
+    // seen after the effect, so the exposed sides blend with the gallery.
+    const landscape = hasMobilePhotos() && !portraitMobile.matches;
+    const background = landscape ? getComputedStyle(stage).backgroundColor : topBackground;
+    return compose(image,width,height,shouldBackdrop(),displayRatio,background,Boolean(topBackground));
+  }
+
+  function updateExpandedCopy() {
+    const more = details.querySelector('.tg-more');
+    if (!more) return;
+    if (portraitPhotoFlow()) {
+      detailsBeforeExpansion ??= more.open;
+      more.open = true;
+    } else if (detailsBeforeExpansion !== undefined) {
+      more.open = detailsBeforeExpansion;
+      detailsBeforeExpansion = undefined;
+    }
+  }
+
+  function applyMobileLayout(enabled) {
+    if (enabled !== hasMobilePhotos()) {
+      if (enabled) {
+        dialog.insertBefore(mobileGallery, viewer);
+        mobileGallery.append(stage, header);
+        for (const property of ['width', 'height', 'max-height']) dialog.style.removeProperty(property);
+        for (const property of ['max-height', 'overflow']) header.style.removeProperty(property);
+        for (const property of ['height', 'aspect-ratio']) stage.style.removeProperty(property);
+        zoom.reset();
+      } else {
+        dialog.insertBefore(header, viewer);
+        viewer.prepend(stage);
+        mobileGallery.remove();
+        layoutKey = null;
+      }
+      dialog.toggleAttribute('data-mobile-layout', enabled);
+    }
+    updateExpandedCopy();
+    return enabled;
+  }
+
+  function setMobilePhotoRatio(image) {
+    if (hasMobilePhotos()) {
+      stage.style.setProperty('--tg-mobile-ratio', photoRatio(image));
+    }
+  }
   function scheduleAutoplay(delay = 2000) {
     clearTimeout(autoplayTimer);
     if (closed || paused || reduced.matches || items.length < 2) return;
@@ -409,6 +462,9 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   }
   function layout() {
     if (closed) return;
+    const timelineMobile = isTimelineMobile();
+    dialog.toggleAttribute('data-mobile-controls', timelineMobile);
+    if (applyMobileLayout(timelineMobile && items.length > 0)) return;
     const vh=window.visualViewport?.height || innerHeight, vw=document.documentElement.clientWidth;
     const compact=mobile.matches, portrait=portraitMobile.matches;
     // The same layout applies to every entry and tab. Once populated, only a
@@ -481,21 +537,56 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     for (const [src] of cache) if (!neighbors.some(i => items[i] === src)) cache.delete(src);
     neighbors.forEach(i => imageAt(i).catch(() => {}));
   }
+  function clearPhotoTransition(session) {
+    if (!session?.photoHeights) return;
+    stage.style.removeProperty('--tg-transition-height');
+    stage.style.removeProperty('--tg-transition-canvas-height');
+    session.fallback?.remove();
+  }
   function cancelScene() {
+    clearPhotoTransition(scene);
     scene = null;
     const pointer = drag?.id; drag = null;
     if (pointer !== undefined && stage.hasPointerCapture(pointer)) stage.releasePointerCapture(pointer);
   }
   function finishScene(session, commit) {
     if (scene !== session || closed) return;
-    if (commit) { index = session.target; paint(session.after, session.source); announce(); }
+    if (commit) {
+      index = session.target;
+      setMobilePhotoRatio(session.image);
+    }
+    clearPhotoTransition(session);
+    if (commit) {
+      const [width, height] = size();
+      const composition = !session.photoHeights && session.after.width === width && session.after.height === height
+        ? session.after : composePhoto(session.image,width,height);
+      paint(composition, session.source); announce();
+    }
     effectCanvas.classList.remove('is-active');
     scene = null; busy = false; stage.setAttribute('aria-busy','false'); prefetch();
-    scheduleAutoplay(commit && session.animated ? 2000 - sceneDuration : 2000);
+    scheduleAutoplay(commit && session.animated ? 2000 - session.duration : 2000);
+  }
+  function drawScene(session) {
+    const progress = session.progress;
+    if (session.photoHeights) {
+      const {from, to} = session.photoHeights;
+      // Reveal the two top-aligned photos in a growing or shrinking stage.
+      // The same progress moves the text below the stage in normal document flow.
+      stage.style.setProperty('--tg-transition-height', `${from+(to-from)*progress}px`);
+    }
+    if (session.fallback) {
+      const ctx = session.fallback.getContext('2d');
+      ctx.globalAlpha = 1;
+      ctx.drawImage(session.before,0,0);
+      ctx.globalAlpha = progress;
+      ctx.drawImage(session.after,0,0);
+    } else {
+      transition.draw(progress);
+    }
   }
   function settleScene(session, destination, started = performance.now()) {
     // A partial drag uses only the remaining fraction of the one-second run.
-    const from = session.progress, duration = Math.abs(destination-from)*sceneDuration;
+    const from = session.progress, duration = Math.abs(destination-from)*session.duration;
     session.ending = { destination, started, from, duration };
     if (!session.ready) return;
     if (!session.animated || duration === 0) { finishScene(session,destination === 1); return; }
@@ -504,34 +595,60 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       const t = clamp((now-started)/duration,0,1);
       session.progress = from+(destination-from)*sineEase(t);
       // One value drives both the sampling displacement and the dissolve.
-      transition.draw(session.progress);
+      drawScene(session);
       if (t < 1) frame = requestAnimationFrame(animate);
       else finishScene(session,destination === 1);
     };
     cancelAnimationFrame(frame); animate(performance.now());
   }
   function beginScene(direction) {
-    const session = { target:(index+direction+items.length)%items.length, direction, progress:0, ready:false };
+    const session = { target:(index+direction+items.length)%items.length, direction, progress:0, ready:false, duration:group === 'live' ? sceneDuration : 1100 };
     scene = session; busy = true; ++request;
     cancelAnimationFrame(frame); effectCanvas.classList.remove('is-active');
     stage.setAttribute('aria-busy','true');
     Promise.all([imageAt(index),imageAt(session.target)]).then(([currentImage,image]) => {
       if (closed || scene !== session) return;
       const [w,h] = size();
-      const before=drawing || composePhoto(currentImage,w,h,shouldBackdrop(currentImage));
-      session.after = composePhoto(image,w,h,shouldBackdrop(image));
+      let height = h;
+      let topBackground;
+      if (portraitPhotoFlow() && !reduced.matches) {
+        const width = stage.getBoundingClientRect().width;
+        const from = width / photoRatio(currentImage);
+        const to = width / photoRatio(image);
+        if (Math.abs(from-to) >= 1) {
+          const canvasHeight = Math.max(from,to);
+          height = Math.round(canvasHeight*Math.min(devicePixelRatio || 1,2));
+          session.photoHeights = {from,to};
+          topBackground = getComputedStyle(mobileGallery).backgroundColor;
+          stage.style.setProperty('--tg-transition-canvas-height', `${canvasHeight}px`);
+        }
+      }
+      const before = session.photoHeights || !drawing
+        ? composePhoto(currentImage,w,height,topBackground) : drawing;
+      session.after = composePhoto(image,w,height,topBackground);
       session.source = image.currentSrc || image.src;
-      if (before && before.width === w && before.height === h && !reduced.matches) {
+      session.image = image;
+      if (before.width === w && before.height === height && !reduced.matches) {
         transition ||= createTransition(effectCanvas);
         if (transition) {
-          transition.prepare(before,session.after,effectName,direction);
-          transition.draw(session.progress); effectCanvas.classList.add('is-active'); session.animated = true;
+          transition.prepare(before,session.after,effectName,direction,hasMobilePhotos());
+          effectCanvas.classList.add('is-active');
+          session.animated = true;
+        } else if (session.photoHeights) {
+          const fallback = el('canvas','tg-mobile-fallback');
+          fallback.setAttribute('aria-hidden','true');
+          fallback.width=w; fallback.height=height;
+          stage.insertBefore(fallback,effectCanvas);
+          session.fallback = fallback;
+          session.before = before;
+          session.animated = true;
         }
+        if (session.animated) drawScene(session);
       }
       status.hidden = true; session.ready = true;
       if (session.ending) {
         const { destination, started } = session.ending;
-        settleScene(session,destination,started);
+        settleScene(session,destination,session.photoHeights ? performance.now() : started);
       }
     }).catch(() => {
       if (closed || scene !== session) return;
@@ -551,20 +668,21 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     try {
       const image = await imageAt(index);
       if (closed || ticket !== request) return;
+      setMobilePhotoRatio(image);
       const [w,h] = size();
       let before = drawing;
       if (direction && previousIndex !== null && before && (before.width !== w || before.height !== h)) {
         const previousImage = await imageAt(previousIndex);
         if (closed || ticket !== request) return;
-        before = composePhoto(previousImage,w,h,shouldBackdrop(previousImage));
+        before = composePhoto(previousImage,w,h);
       }
-      const composed = composePhoto(image,w,h,shouldBackdrop(image));
+      const composed = composePhoto(image,w,h);
       status.hidden = true; poster.hidden = false;
       paint(composed, image.currentSrc || image.src); announce();
       if (direction && before && before.width === w && before.height === h && !reduced.matches) {
         transition ||= createTransition(effectCanvas);
         if (transition) {
-          transition.prepare(before,composed,effectName,direction); transition.draw(0);
+          transition.prepare(before,composed,effectName,direction,hasMobilePhotos()); transition.draw(0);
           effectCanvas.classList.add('is-active'); busy = true;
           const start = performance.now();
           const animate = now => {
@@ -591,7 +709,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     if (busy || drag || items.length < 2) return;
     zoom.reset();
     clearTimeout(autoplayTimer);
-    if (group === 'live') {
+    if (group === 'live' || portraitPhotoFlow()) {
       const started = performance.now();
       settleScene(beginScene(direction),1,started); return;
     }
@@ -615,18 +733,20 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     if (closed) return;
     closed = true; ++request; clearTimeout(autoplayTimer); cancelScene(); zoom.reset(); cancelAnimationFrame(frame); cancelAnimationFrame(layoutFrame); observer.disconnect(); headerObserver.disconnect();
     transition?.destroy(); cache.clear(); reduced.removeEventListener('change',motionPreferenceChanged); window.removeEventListener('keydown',keydown,true);
-    mobile.removeEventListener('change',resize); window.removeEventListener('resize',resize); window.visualViewport?.removeEventListener('resize',resize); overlay.remove();
+    mobile.removeEventListener('change',resize); window.removeEventListener('resize',resize); window.visualViewport?.removeEventListener('resize',resizeVisualViewport); overlay.remove();
     if (root) root.inert = oldInert;
     document.body.style.overflow = oldOverflow;
     opener?.focus({preventScroll:true}); closeActive = null;
   }
   function resize() { cancelAnimationFrame(layoutFrame); layoutFrame=requestAnimationFrame(() => { layout(); render(); }); }
+  function resizeVisualViewport() { if (!hasMobilePhotos()) resize(); }
   closeActive = cleanup;
   function motionPreferenceChanged() { pauseRotation(); }
   reduced.addEventListener('change',motionPreferenceChanged);
-  window.addEventListener('keydown',keydown,true); mobile.addEventListener('change',resize); window.addEventListener('resize',resize); window.visualViewport?.addEventListener('resize',resize);
+  window.addEventListener('keydown',keydown,true); mobile.addEventListener('change',resize); window.addEventListener('resize',resize); window.visualViewport?.addEventListener('resize',resizeVisualViewport);
   overlay.addEventListener('click',event => { if (event.target === overlay) cleanup(); });
   stage.addEventListener('pointerdown',event => {
+    if (hasMobilePhotos() && event.pointerType === 'touch') return;
     if (group !== 'live' || busy || items.length < 2 || !drawing || zoom.isZoomed() || zoom.isPinching() || !event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
     drag = { id:event.pointerId, x:event.clientX, y:event.clientY, width:stage.clientWidth, horizontal:false };
     stage.setPointerCapture(event.pointerId);
@@ -643,7 +763,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     if (!scene || (dx !== 0 && scene.direction !== direction)) beginScene(direction);
     // Deliberately no easing while held: the cursor/finger sets the shader value.
     scene.progress=clamp(Math.abs(dx)/drag.width,0,1);
-    if (scene.ready && scene.animated) transition.draw(scene.progress);
+    if (scene.ready && scene.animated) drawScene(scene);
   });
   function releaseDrag(event, cancelled = false) {
     if (!drag || drag.id !== event.pointerId) return;
@@ -654,9 +774,17 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   stage.addEventListener('pointerup',event => releaseDrag(event));
   stage.addEventListener('pointercancel',event => releaseDrag(event,true));
   stage.addEventListener('lostpointercapture',event => releaseDrag(event,true));
-  stage.addEventListener('touchstart',event => { if (group !== 'live') startTouch = event.touches.length === 1 ? [event.touches[0].clientX,event.touches[0].clientY] : null; },{passive:true});
+  stage.addEventListener('touchstart',event => {
+    if (hasMobilePhotos() && event.touches.length > 1) pauseRotation();
+    if (hasMobilePhotos() || group !== 'live') {
+      startTouch = event.touches.length === 1 && !(hasMobilePhotos() && event.target.closest('button'))
+        ? [event.touches[0].clientX,event.touches[0].clientY] : null;
+    }
+  },{passive:true});
   stage.addEventListener('touchend',event => {
-    if (!startTouch || zoom.isZoomed() || zoom.isPinching()) return;
+    if (!startTouch || zoom.isZoomed() || zoom.isPinching() || (hasMobilePhotos() && window.visualViewport?.scale > 1.01)) {
+      startTouch=null; return;
+    }
     const dx=event.changedTouches[0].clientX-startTouch[0],dy=event.changedTouches[0].clientY-startTouch[1];
     if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.3) navigate(dx<0?1:-1);
     startTouch=null;

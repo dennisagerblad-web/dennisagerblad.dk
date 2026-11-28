@@ -1,5 +1,5 @@
 // Two-finger zoom for the mobile image viewers. The caller owns the image layer.
-export function attachPinchZoom(surface, onChange, onPinchStart = () => {}, transformsSurface = false) {
+export function attachPinchZoom(surface, onChange, onPinchStart = () => {}, transformsSurface = false, enabled = () => true) {
   let scale = 1, x = 0, y = 0, gesture = null, panning = null;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const point = touch => ({x: touch.clientX, y: touch.clientY});
@@ -12,7 +12,7 @@ export function attachPinchZoom(surface, onChange, onPinchStart = () => {}, tran
   }
   function reset() { scale = 1; x = y = 0; gesture = panning = null; apply(); }
   surface.addEventListener('touchstart', event => {
-    if (event.target.closest('button')) return;
+    if (!enabled() || event.target.closest('button')) return;
     if (event.touches.length >= 2) {
       gesture = {distance: distance(event.touches), scale, x, y, middle: center(event.touches)};
       panning = null;
@@ -22,6 +22,7 @@ export function attachPinchZoom(surface, onChange, onPinchStart = () => {}, tran
     }
   }, {passive: true});
   surface.addEventListener('touchmove', event => {
+    if (!enabled()) return;
     if (gesture && event.touches.length >= 2) {
       event.preventDefault();
       const middle = center(event.touches);
@@ -42,6 +43,7 @@ export function attachPinchZoom(surface, onChange, onPinchStart = () => {}, tran
     }
   }, {passive: false});
   const settle = event => {
+    if (!enabled()) return;
     if (event.touches.length < 2) gesture = null;
     panning = event.touches.length === 1 && scale > 1 ? {point: point(event.touches[0]), x, y} : null;
   };
