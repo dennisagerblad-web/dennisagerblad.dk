@@ -359,7 +359,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   let closed = false, index = 0, items = [], media = {}, descriptions = [], composites = {}, related = {}, drawing = null, request = 0;
   let frame = 0, transition = null, busy = false, startTouch = null, layoutFrame=0, autoplayTimer=0;
   let scene = null, drag = null, swipe = null, paused = typeof options.autoplay==='boolean' ? !options.autoplay : explicitImage ? true : sharedSelection?.paused ?? false, rotationPointerPaused = null;
-  let layoutKey, contentReady=false;
+  let layoutKey, contentReady=false, albumNav;
   const mobile = matchMedia('(max-width: 760px), (max-width: 1100px) and (max-height: 600px)');
   const portraitMobile = matchMedia('(max-width: 760px) and (orientation: portrait)');
   const zoom = attachPinchZoom(stage, (scale,x,y) => {
@@ -386,7 +386,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       if (enabled) {
         dialog.insertBefore(mobileGallery, viewer);
         mobileGallery.append(stage);
-        if (!entry.albumKey && !leadVideo.hasChildNodes()) mobileGallery.append(header);
+        if (!leadVideo.hasChildNodes()) mobileGallery.append(header);
         for (const property of ['height', 'aspect-ratio']) stage.style.removeProperty(property);
         zoom.reset();
       } else {
@@ -451,6 +451,14 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     const timelineMobile = mobile.matches;
     dialog.toggleAttribute('data-mobile-controls', timelineMobile);
     applyMobileLayout(timelineMobile && items.length > 0);
+    if (albumNav) {
+      const anchor = timelineMobile ? title : stage;
+      if (anchor.nextElementSibling !== albumNav) {
+        const focused = albumNav.contains(document.activeElement) ? document.activeElement : null;
+        anchor.after(albumNav);
+        focused?.focus({preventScroll:true});
+      }
+    }
     if (timelineMobile) {
       for (const property of ['width','max-height']) dialog.style.removeProperty(property);
       for (const property of ['height','aspect-ratio']) stage.style.removeProperty(property);
@@ -1007,13 +1015,12 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
         if (/\/archive\/legacy\//.test(item.href) || usedLinks.has(item.href)) continue;
         const p=el('p'),a=el('a','',item.label);a.href=item.href;a.target='_blank';a.rel='noreferrer';p.append(a);footer.append(p);
       }
-      const nav=el('nav','tg-album-nav');nav.setAttribute('aria-label','maður:glotti-albums');
+      albumNav=el('nav','tg-album-nav');albumNav.setAttribute('aria-label','maður:glotti-albums');
       timelineEntries.filter(album=>album.albumKey).sort((a,b)=>a.date.localeCompare(b.date)).forEach(album=>{
         const node=button(album.albumKey,album.albumKey,()=>openTimelineGallery(album,'music',theme));
         if(album.albumKey===entry.albumKey)node.setAttribute('aria-current','page');
-        nav.append(node);
+        albumNav.append(node);
       });
-      title.after(nav);
       viewer.append(footer);
     }
     contentReady=true;

@@ -335,7 +335,6 @@ body .timeline-overlay iframe:is(.timeline-video-player,.tg-video) { outline:non
 .tg-album-footer p { margin:0 0 12px; }
 .tg-album-footer a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
 .tg-album-nav { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
-.timeline-overlay .tg-dialog[data-mobile-controls] .tg-header:has(> .tg-album-nav) { padding-top:52px; }
 .tg-album-nav button { border:0; padding:8px 12px; color:inherit; background:#ffffff18; border-radius:6px; cursor:pointer; font:inherit; }
 .tg-album-nav button[aria-current="page"] { background:#ffffff36; }
 
