@@ -170,7 +170,7 @@
         max-height: calc(100dvh - 32px);
         padding: 0;
         border: 0;
-        border-radius: 0;
+        border-radius: 16px;
         overflow: auto;
         color: #fff;
         background: #c8102e;
@@ -210,7 +210,7 @@
       .settings {
         display: var(--cookie-settings-display, block);
         position: fixed;
-        inset: auto calc(16px + env(safe-area-inset-right)) env(safe-area-inset-bottom) auto;
+        inset: auto calc(6px + env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom)) auto;
         min-height: 44px;
         padding: 0 4px;
         border: 0;
@@ -225,7 +225,7 @@
         <h2 id="cookie-title" tabindex="-1">Cookies</h2>
         <div id="cookie-copy">
           <p>Vi vil gerne se hvordan folk klikker sig rundt på siden.</p>
-          <p>Du kan ændre dit valg under Cookiesinstillinger nederst på forsiden.</p>
+          <p>Du kan ændre dit valg under Cookies nederst på forsiden.</p>
           <a href="https://policies.google.com/technologies/partner-sites?hl=da" target="_blank" rel="noopener noreferrer">Sådan behandler Google oplysninger</a>
         </div>
       </div>
@@ -233,7 +233,7 @@
         <button type="button" data-choice="denied">Afvis Cookies</button>
         <button type="button" data-choice="granted">Accepter Cookies</button>
       </div>
-    </dialog><button type="button" class="settings" hidden>Cookiesinstillinger</button>`;
+    </dialog><button type="button" class="settings" hidden>Cookies</button>`;
     banner = root.querySelector('dialog');
     preferenceButton = root.querySelector('.settings');
     root.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.choice)));

@@ -14,9 +14,10 @@ document.addEventListener('keydown',event=>{if(['Tab','Enter',' ','ArrowLeft','A
     row=document.createElement('div');row.className='landing-share-row';
     back.before(row);row.append(back);
   }
+  document.body.classList.add('landing-page');
   const wrap=document.createElement('div');wrap.className='landing-share';
   const button=document.createElement('button');button.type='button';button.className='landing-share-toggle';
-  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v5C6 8 3 12 3 20c3-5 6-7 11-7v5l8-7z"/></svg><span>DEL</span>';
+  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v5C6 8 3 12 3 20c3-5 6-7 11-7v5l8-7z"/></svg><svg class="landing-share-mobile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 17 5-5-5-5 M4 18v-2a4 4 0 0 1 4-4h12"/></svg><span>DEL</span>';
   button.setAttribute('aria-label','Del denne side');button.setAttribute('aria-expanded','false');
   const panel=document.createElement('div');panel.className='landing-share-panel';panel.hidden=true;
   const copy=document.createElement('button');copy.type='button';copy.textContent='Kopiér link';

@@ -36,6 +36,7 @@
 .tg-supplementary:empty { display:none; }
 .tg-supplementary a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
 .tg-credit { margin:0; font:inherit; }
+.tg-credit-after-links { flex-basis:100%; }
 .tg-video { display:block; width:100%; aspect-ratio:16/9; border:0; margin-top:12px; }
 .tg-video-link { display:block; width:max-content; max-width:calc(100% - 36px); margin:12px 18px 0; color:#fff; font:14px/1.4 system-ui,sans-serif; text-decoration:underline; text-underline-offset:3px; }
 .tg-video + .tg-viewer { margin-top:22px; }

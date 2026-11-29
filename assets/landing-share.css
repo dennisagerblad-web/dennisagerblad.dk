@@ -5,3 +5,40 @@
 .landing-close{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;padding:0;border:0;background:transparent;color:#ffe66a;cursor:pointer}.landing-close svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5}.landing-close:focus-visible{outline:3px solid #ffe66a;outline-offset:3px}.landing-close[data-input="pointer"]:focus{outline:none}
 
 html[data-aa-input="pointer"] :is(a,button,input,[tabindex]):focus{outline:none !important;box-shadow:none !important}
+
+.landing-share-toggle .landing-share-mobile-icon { display:none; }
+
+@media (max-width:760px), (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+  body.landing-page {
+    --landing-left-gutter:max(20px, env(safe-area-inset-left));
+    --landing-right-gutter:max(20px, env(safe-area-inset-right));
+    margin:0; min-height:100dvh;
+  }
+  body.landing-page > main {
+    box-sizing:border-box; width:100%; max-width:none; margin-inline:0;
+    padding-inline:var(--landing-left-gutter) var(--landing-right-gutter);
+  }
+  .landing-page > main .story { max-width:none; }
+  .landing-page .landing-share-row { min-height:44px; }
+  .landing-page :is(.landing-share-row .back, body > header > a) { display:none; }
+  .landing-page :is(.landing-close,.landing-share) { position:fixed; top:calc(2px + env(safe-area-inset-top)); z-index:35; }
+  .landing-page .landing-close { right:calc(2px + env(safe-area-inset-right)); color:#fff; isolation:isolate; }
+  .landing-page .landing-share { left:calc(8px + env(safe-area-inset-left)); margin:0; color:#fff; }
+  .landing-page .landing-share-toggle { position:relative; width:auto; height:44px; padding:0 9px; color:#fff; isolation:isolate; letter-spacing:.04em; }
+  .landing-close::after,.landing-share-toggle::after {
+    content:""; position:absolute; z-index:-1; inset:6px 0; background:#171719; opacity:.7; border-radius:8px; pointer-events:none;
+  }
+  .landing-close::after { inset:6px; border-radius:50%; }
+  .landing-page .landing-close svg,.landing-page .landing-share-toggle .landing-share-mobile-icon {
+    display:block; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .landing-page .landing-share-toggle svg:not(.landing-share-mobile-icon) { display:none; }
+  .landing-page .landing-share-panel { left:0; right:auto; }
+  .landing-page > main :is(.video iframe, .story iframe, .story-photo) {
+    width:calc(100% + var(--landing-left-gutter) + var(--landing-right-gutter)); max-width:none;
+    margin-inline:calc(-1 * var(--landing-left-gutter)) calc(-1 * var(--landing-right-gutter)); border-radius:0;
+  }
+  .landing-page > main .room-section {
+    margin-inline:calc(-1 * var(--landing-left-gutter)) calc(-1 * var(--landing-right-gutter));
+  }
+}

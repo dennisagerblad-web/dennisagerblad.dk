@@ -3438,10 +3438,11 @@ export const timelineEntries = [
     "display": "30.05.2013",
     "year": 2013,
     "category": "Optræden",
-    "title": "Distortion, København",
+    "title": "Københavns værste trashdrag",
     "group": "live",
     "href": null,
     "landingPage": "/video/koebenhavns-vaerste-trash-drag/",
+    "shareAliases": ["2013-05-30|Optræden|Distortion, København"],
     "thumbnail": "./assets/trashdrag-distortion-closeup.webp",
     "thumbnailPreview": "./assets/timeline-thumbs/8343b4fabda3d410.webp"
   },
@@ -3998,7 +3999,8 @@ export const timelineEntries = [
     "thumbnailFit": "contain",
     "thumbnailPreview": "./assets/timeline-thumbs/abed6344ab1f8438.webp",
     "popupParagraphs": [
-      "Gitte Plass og jeg var værtinder til en strikkeklub, hvor alle var inviteret til at tage paryk på, strikke, hygge sig. Gitte Plass spillede på keltisk harpe og jeg sang min sang Strikkeklub."
+      "Gitte Plass og jeg var værtinder til en strikkeklub, hvor alle var inviteret til at tage paryk på, strikke, hygge sig. Gitte Plass spillede på keltisk harpe og jeg sang min sang Strikkeklub.",
+      "Tekst fra HOMOTROPOLIS"
     ],
     "shareAliases": [
       "2012-02-17|Optræden|Strikkeklub for Transer, Bøssehuset, Christiania, København."
@@ -7179,9 +7181,10 @@ export const timelineEntries = [
     "title": "Filmfestivalen i Cinemateket, København",
     "group": "live",
     "href": "./archive/legacy/200_calendar/2002/02_10_19_filmfestival/filmfestival.html",
-    "thumbnail": "./archive/timeline/generated-thumbs/f4fdd839928c81.jpg",
+    "thumbnail": "./archive/timeline/combined/B21-2002_10_19_filmfestival.png",
     "popupTitle": "Filmfestivalen i Cinemateket",
-    "thumbnailPreview": "./assets/timeline-thumbs/e3fc585ad048d96a.webp",
+    "thumbnailPreview": "./assets/timeline-search-thumbs/7ae0c6a9f8c810ff.webp",
+    "thumbnailFit": "contain",
     "details": "Jeg optrådte foran lærredet før visningen af en portrætfilm om Knud Vesterskov. Jeg sang “Knud –fest og sjov”, en sang med grove seksuelle undertoner. På billederne ses Puta, Johnny Warehouse, Ramona Macho, Miss Fish, Knud Vesterskov og Di Leila.",
     "popupParagraphs": [
       "Jeg optrådte foran lærredet før visningen af en portrætfilm om Knud Vesterskov. Jeg sang “Knud –fest og sjov”, en sang med grove seksuelle undertoner. På billederne ses Puta, Johnny Warehouse, Ramona Macho, Miss Fish, Knud Vesterskov og Di Leila."
@@ -7321,10 +7324,13 @@ export const timelineEntries = [
     "href": "./archive/legacy/200_calendar/2002/02_08_10_froeken_verden/strandtoej.html",
     "thumbnail": "./archive/legacy/200_calendar/2002/02_08_10_froeken_verden/2002_strand_03.jpg",
     "popupTitle": "Strandtøj, Frøken Verden, Den Grå Hal, Christiania",
+    "creditName": "Malle",
+    "creditHref": "http://malle-fotografi.dk/",
+    "creditAfterLinks": true,
     "thumbnailPreview": "./assets/timeline-thumbs/1c9dec5db46bc776.webp",
     "details": "Jeg fik bad af to sømænd mens jeg sang sangen: Strandtøj.",
     "popupParagraphs": [
-      "Jeg sang \"Strandtøj\" mens jeg fik bad af to sømænd. Den ene var Anders Clausen hvad hed den anden nu? Fotos: malle-fotografi.dk og Hunter Desportes."
+      "Jeg sang \"Strandtøj\" mens jeg fik bad af to sømænd. Den ene var Anders Clausen hvad hed den anden nu? Foto: Hunter Desportes."
     ],
     "shareAliases": [
       "2002-08-10|Optræden|Strandtøj, Frøken Verden, Den Grå Hal, Christiania, København"
@@ -7340,9 +7346,12 @@ export const timelineEntries = [
     "href": "./archive/legacy/200_calendar/2002/02_08_10_froeken_verden/hverdagstoej.html",
     "thumbnail": "./archive/legacy/200_calendar/2002/02_08_10_froeken_verden/2002_hverdag_05.jpg",
     "popupTitle": "Hverdagstøj, Frøken Verden, Den Grå Hal, Christiania",
+    "creditName": "Malle",
+    "creditHref": "http://malle-fotografi.dk/",
+    "creditAfterLinks": true,
     "thumbnailPreview": "./assets/timeline-thumbs/4981ec0a39b61ed6.webp",
     "popupParagraphs": [
-      "Jeg sang \"Hverdagstøj\" og var klædt i hudfarvede nylonstrømper over hele kroppen og sluttede sangen med at prutte rytmisk med røven. Fotos: malle-fotografi.dk og Hunter Desportes."
+      "Jeg sang \"Hverdagstøj\" og var klædt i hudfarvede nylonstrømper over hele kroppen og sluttede sangen med at prutte rytmisk med røven. Foto: Hunter Desportes."
     ],
     "shareAliases": [
       "2002-08-10|Optræden|Hverdagstøj, Frøken Verden, Den Grå Hal, Christiania, København"
@@ -7358,9 +7367,12 @@ export const timelineEntries = [
     "href": "./archive/legacy/200_calendar/2002/02_08_10_froeken_verden/festtoej.html",
     "thumbnail": "./archive/legacy/200_calendar/2002/02_08_10_froeken_verden/2002_fest_10.jpg",
     "popupTitle": "Festtøj, Frøken Verden, Den Grå Hal, Christiania",
+    "creditName": "Malle",
+    "creditHref": "http://malle-fotografi.dk/",
+    "creditAfterLinks": true,
     "thumbnailPreview": "./assets/timeline-thumbs/938028e76566c35a.webp",
     "popupParagraphs": [
-      "Jeg sang \"Festtøj\" iklædt den kvindelige færøske nationaldragt med hue fra den mandlige dragt. “For når jeg er til fest, er jeg prinsessen på den hvide hest. Du skulle lære navnet udenad: Jeg er prinsesse Dennis Agerblad.\" Inde i hesten var Anders Clausen og hvad var det nu den anden hed? Fotos: malle-fotografi.dk og Hunter Desportes."
+      "Jeg sang \"Festtøj\" iklædt den kvindelige færøske nationaldragt med hue fra den mandlige dragt. “For når jeg er til fest, er jeg prinsessen på den hvide hest. Du skulle lære navnet udenad: Jeg er prinsesse Dennis Agerblad.\" Inde i hesten var Anders Clausen og hvad var det nu den anden hed? Foto: Hunter Desportes."
     ],
     "shareAliases": [
       "2002-08-10|Optræden|Festtøj, Frøken Verden, Den Grå Hal, Christiania, København"

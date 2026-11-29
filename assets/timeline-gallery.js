@@ -4,10 +4,10 @@ import {loadTimelineImage} from './timeline-image-loading.js?v=20261027-performa
 /* Named timeline effects: Grow, Paint, Morph and Contrast.
    Paint adapted from paniq's MIT-licensed GL Transitions shader.
    See timeline-gallery-LICENSE.txt. No UI Initiative code is included. */
-import { timelineDate } from './timeline-ui.js?v=20261027-performance-quality-1';
+import { timelineDate } from './timeline-ui.js?v=20261129-timeline-landing';
 import { attachPinchZoom } from './pinch-zoom.js?v=20261128-timeline-mobile-1';
 import { videoEmbedURL } from './video-embed-url.js?v=20261012-video-history-1';
-import { timelineEntries } from '../content/timeline/entries.js?v=20261108-video-headings-1';
+import { timelineEntries } from '../content/timeline/entries.js?v=20261129-timeline-landing';
 import { timelinePopupParagraphs, timelinePopupGroup, timelineGalleryDetails } from './timeline-popup-content.js?v=20261022-popup-texts-1';
 let dataPromise;
 let closeActive;
@@ -19,9 +19,9 @@ export function selectTimelineSearchImage(entry, src) {
 const assetBase = new URL('../', import.meta.url);
 const absolute = src => new URL(src, assetBase).href;
 const loadData = () => dataPromise ||= Promise.all([
-  '../content/timeline/galleries.json?v=20261031-zentropa-title-1',
+  '../content/timeline/galleries.json?v=20261129-timeline-landing',
   '../content/timeline/image-metadata.json?v=20261027-performance-quality-1',
-  '../content/timeline/popup-content.json?v=20261115-remove-old-single-1',
+  '../content/timeline/popup-content.json?v=20261129-timeline-landing',
   '../content/timeline/video-texts.json?v=20261108-video-headings-1',
 ].map(async (path,index) => {
   for (let attempt=0;attempt<2;attempt++) {
@@ -981,12 +981,12 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       const identity=src=>{const url=new URL(absolute(src));url.search='';url.hash='';return url.href;};
       index=Math.max(0,items.findIndex(src=>identity(src)===identity(searchImage)));
     }
-    if (entry.creditName) {
-      const p=el('p','tg-credit',`${entry.creditPrefix || 'Foto:'} `);
+    const credit = entry.creditName ? el('p','tg-credit',`${entry.creditPrefix || 'Foto:'} `) : null;
+    if (credit) {
       if (entry.creditHref) {
-        const a=el('a','',entry.creditName); a.href=entry.creditHref; a.target='_blank'; a.rel='noreferrer'; p.append(a);
-      } else p.append(document.createTextNode(entry.creditName));
-      supplementary.append(p);
+        const a=el('a','',entry.creditName); a.href=entry.creditHref; a.target='_blank'; a.rel='noreferrer'; credit.append(a);
+      } else credit.append(entry.creditName);
+      if (!entry.creditAfterLinks) supplementary.append(credit);
     }
     const videoIds=reviewed ? reviewed.videos.map(video=>video.videoId) : [...new Set([entry.videoId,...(gallery?.videos || [])].filter(Boolean))];
     for (const videoId of videoIds) {
@@ -1010,6 +1010,10 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     for (const item of [...(gallery?.links || []),...Object.values(entry.imageLinks || {})]) {
       const href=new URL(item.href,assetBase).href;
       if (!seen.has(href) && !entry.albumKey) { link(item.label || 'Se linket ↗',href); seen.add(href); }
+    }
+    if (credit && entry.creditAfterLinks) {
+      credit.classList.add('tg-credit-after-links');
+      supplementary.append(credit);
     }
     if (entry.albumKey) {
       const footer=el('footer','tg-album-footer');

@@ -1,5 +1,5 @@
-import { timelineEntries } from '../content/timeline/entries.js?v=20261031-zentropa-title-1';
-import { stopTimelineMotion } from './timeline-ui.js?v=20261027-performance-quality-1';
+import { timelineEntries } from '../content/timeline/entries.js?v=20261129-timeline-landing';
+import { stopTimelineMotion } from './timeline-ui.js?v=20261129-timeline-landing';
 
 const groups = ['live', 'music', 'art', 'word', 'press'];
 export const entryKey = entry => [entry.date, entry.category, entry.title].join('|');

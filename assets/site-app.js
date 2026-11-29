@@ -2,9 +2,9 @@ import {installTimelineImageRecovery} from './timeline-image-loading.js?v=202610
 installTimelineImageRecovery();
 import {canOpenTimelinePopup,timelineInlineDetails} from "./timeline-popup-content.js?v=20261022-popup-texts-1";
 import {videoEmbedURL} from "./video-embed-url.js?v=20261012-video-history-1";
-import { timelineEntries } from "../content/timeline/entries.js?v=20261115-remove-old-single-1";
-import {openTimelineGallery} from "./timeline-gallery.js?v=20261128-timeline-swipe-touch-2";
-import {timelineDate, timelineThumbDimensions, scrollTimelineYear, scrollTimelineTop} from "./timeline-ui.js?v=20261115-remove-old-single-1";
+import { timelineEntries } from "../content/timeline/entries.js?v=20261129-timeline-landing";
+import {openTimelineGallery} from "./timeline-gallery.js?v=20261129-timeline-landing";
+import {timelineDate, timelineThumbDimensions, scrollTimelineYear, scrollTimelineTop} from "./timeline-ui.js?v=20261129-timeline-landing";
 
 // Keep an embedded frame's initial src stable across section rerenders. Language
 // changes use replacement navigation in site-language.js, never a new src.

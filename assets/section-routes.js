@@ -88,8 +88,9 @@
   });
   observer.observe(root, { childList: true, attributes: true, attributeFilter: ['class'], subtree: true });
   openInitial();
-  window.addEventListener('popstate', () => {
+  window.addEventListener('popstate', event => {
     // Closing a landing-page popup restores this same section and its scroll.
+    if (event.state?.dennisLandingPanel && document.querySelector('.landing-page-dialog[open]')) return;
     if (currentSection()?.slug !== pathSection()?.slug) location.reload();
   });
 
