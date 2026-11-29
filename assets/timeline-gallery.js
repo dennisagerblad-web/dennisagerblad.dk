@@ -7,7 +7,7 @@ import {loadTimelineImage} from './timeline-image-loading.js?v=20261027-performa
 import { timelineDate } from './timeline-ui.js?v=20261129-timeline-popup-flow';
 import { attachPinchZoom } from './pinch-zoom.js?v=20261128-timeline-mobile-1';
 import { videoEmbedURL } from './video-embed-url.js?v=20261012-video-history-1';
-import { timelineEntries } from '../content/timeline/entries.js?v=20261129-timeline-popup-flow';
+import { timelineEntries } from '../content/timeline/entries.js?v=20261129-timeline-albums';
 import { timelinePopupParagraphs, timelinePopupGroup, timelineGalleryDetails } from './timeline-popup-content.js?v=20261022-popup-texts-1';
 let dataPromise;
 let closeActive;
@@ -21,7 +21,7 @@ const absolute = src => new URL(src, assetBase).href;
 const loadData = () => dataPromise ||= Promise.all([
   '../content/timeline/galleries.json?v=20261129-timeline-popup-flow',
   '../content/timeline/image-metadata.json?v=20261027-performance-quality-1',
-  '../content/timeline/popup-content.json?v=20261129-odeur-copy',
+  '../content/timeline/popup-content.json?v=20261129-timeline-albums',
   '../content/timeline/video-texts.json?v=20261108-video-headings-1',
 ].map(async (path,index) => {
   for (let attempt=0;attempt<2;attempt++) {
@@ -386,7 +386,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       if (enabled) {
         dialog.insertBefore(mobileGallery, viewer);
         mobileGallery.append(stage);
-        if (!leadVideo.hasChildNodes()) mobileGallery.append(header);
+        if (!entry.albumKey && !leadVideo.hasChildNodes()) mobileGallery.append(header);
         for (const property of ['height', 'aspect-ratio']) stage.style.removeProperty(property);
         zoom.reset();
       } else {
@@ -1013,7 +1013,8 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
         if(album.albumKey===entry.albumKey)node.setAttribute('aria-current','page');
         nav.append(node);
       });
-      footer.append(nav);viewer.append(footer);
+      title.after(nav);
+      viewer.append(footer);
     }
     contentReady=true;
     if (items.length) {

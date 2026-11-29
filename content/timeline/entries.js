@@ -3649,11 +3649,8 @@ export const timelineEntries = [
     "title": "Loco Mama, MIX-København BLOG",
     "group": "media",
     "href": "./archive/legacy/200_calendar/2012/2012_11_05_mix_cph/index.html",
-    "thumbnail": "https://i.ytimg.com/vi/acKe9jQKANA/hqdefault.jpg",
     "videoId": "acKe9jQKANA",
-    "thumbnailPreview": "https://i.ytimg.com/vi/acKe9jQKANA/hqdefault.jpg",
-    "reviewedVideoText": true,
-    "thumbnailFit": "contain"
+    "reviewedVideoText": true
   },
   {
     "date": "2012-10-12",
@@ -3885,8 +3882,6 @@ export const timelineEntries = [
     "title": "Sproghoved // Málhøvd - REMIXED",
     "group": "music",
     "href": "./archive/legacy/200_calendar/2012/2012_04_12_sprog_maxi/cd_sprog_maxi.html",
-    "thumbnail": "./archive/timeline/sproghoved-remixed.jpg",
-    "thumbnailPreview": "./assets/timeline-thumbs/b3c29410edb62bb2.webp",
     "reviewedVideoText": true
   },
   {
@@ -5589,11 +5584,11 @@ export const timelineEntries = [
     "display": "03.07.2006",
     "year": 2006,
     "category": "CD-udgivelse",
-    "title": "Jeg bidrog med en sang til Dunst-opsamlingen “Shave Your Pet”.",
+    "title": "dunst opsamling Shave Your Pet",
     "group": "music",
     "href": "./archive/legacy/200_calendar/2006/06_07_08_shave_your_pet/cd.html",
     "thumbnail": "./archive/timeline/shave-your-pet.jpg",
-    "shortTitle": "Jeg bidrog med en sang til Dunst-opsamlingen “Shave Your Pet”.",
+    "shareAliases": ["2006-07-03|CD-udgivelse|Jeg bidrog med en sang til Dunst-opsamlingen “Shave Your Pet”."],
     "thumbnailPreview": "./assets/timeline-thumbs/de12cc473ec8c389.webp"
   },
   {
