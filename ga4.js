@@ -12,7 +12,7 @@
   const consentCookie = `statistics-choice-${site.replaceAll('.', '-')}`;
   const consentMaxAge = 400 * 24 * 60 * 60;
   const consentScope = preview ? '' : `; Domain=${site}; Secure`;
-  let consent = false, started = false, banner, preferenceButton, lastFocus;
+  let consent = false, started = false, banner, preferenceButton, lastFocus, scrollOverflow, closingByChoice = false;
   const cleanUrl = (raw, base = location.href) => {
     if (!raw) return '';
     try {
@@ -64,7 +64,9 @@
     const hadConsent = consent;
     consent = choice === 'granted' && analyticsAllowed;
     document.cookie = `${consentCookie}=${choice}; Max-Age=${consentMaxAge}; Path=/; SameSite=Lax${consentScope}`;
-    banner.hidden = true;
+    closingByChoice = true;
+    banner.close();
+    document.documentElement.style.overflow = scrollOverflow;
     preferenceButton.hidden = false;
     if (consent && !hadConsent) {
       window['ga-disable-' + measurementId] = false;
@@ -85,10 +87,12 @@
     if (consent && !hadConsent) recordOpenFrames();
   }
   function show() {
-    lastFocus = preferenceButton;
+    if (banner.open) return;
+    lastFocus = banner.getRootNode().activeElement ?? document.activeElement;
     preferenceButton.hidden = true;
-    banner.querySelector('details').open = false;
-    banner.hidden = false;
+    scrollOverflow = document.documentElement.style.overflow;
+    banner.showModal();
+    document.documentElement.style.overflow = 'hidden';
     banner.querySelector('h2').focus({preventScroll:true});
   }
   function attachInteractions(doc) {
@@ -151,87 +155,58 @@
     document.body.append(host);
     const root=host.attachShadow({mode:'open'});
     root.innerHTML = `<style>
+
       :host {
         all: initial;
-        --cookie-blue: #ffbfda;
-        --cookie-violet: #ff8fc5;
-        --cookie-yellow: #ffd895;
         display: block;
         position: relative;
         z-index: 2147483000;
-        font: 16px/1.4 Arial, sans-serif;
+        font: 16px/1.5 Arial, sans-serif;
       }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
-      section {
-        position: fixed;
-        inset: auto 8px max(8px, env(safe-area-inset-bottom));
-        max-width: 320px;
-        max-height: 85dvh;
-        margin: auto;
+      dialog {
+        width: min(680px, calc(100vw - 32px));
+        max-height: calc(100dvh - 32px);
+        padding: 0;
+        border: 0;
+        border-radius: 0;
         overflow: auto;
-        border: 1px solid var(--cookie-violet);
-        color: #fff4e4;
-        background: #171019;
+        color: #fff;
+        background: #c8102e;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, .35);
+        font: inherit;
       }
-      header {
-        position: relative;
-        padding: 3px 54px 3px 10px;
-        border-bottom: 1px solid var(--cookie-violet);
-        color: #291421;
-        background: var(--cookie-blue);
-      }
-      h2 { margin: 0; font-size: 15px; }
+      dialog::backdrop { background: rgba(0, 0, 0, .72); }
+      .content { padding: clamp(28px, 5vw, 48px); }
+      h2 { margin: 0 0 22px; font-size: clamp(30px, 5vw, 42px); line-height: 1.1; }
       h2:focus { outline: none; }
-      .cookie-icon {
-        position: absolute;
-        top: 4px;
-        right: 8px;
-        width: 40px;
-        height: 40px;
-        color: #9b215d;
-        pointer-events: none;
+      p { margin: 0 0 14px; font-size: clamp(17px, 2vw, 19px); }
+      dialog a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+      .actions {
+        display: flex;
+        gap: 14px;
+        padding: 24px clamp(28px, 5vw, 48px);
+        border-top: 1px solid rgba(255, 255, 255, .35);
       }
-      .body { display: flow-root; padding: 6px 10px; font-size: 14px; }
-      .choices { float: inline-start; display: flex; gap: 6px; margin-inline-end: 10px; }
       button { font: inherit; cursor: pointer; }
-      .choices button {
-        min-width: 38px;
-        min-height: 27px;
-        padding: 2px 7px;
-        border: 1px solid #551935;
-        color: #551935;
-        background: var(--cookie-yellow);
+      .actions button {
+        flex: 1;
+        min-height: 54px;
+        padding: 12px 18px;
+        border: 0;
+        border-radius: 999px;
+        font-size: 16px;
         font-weight: 700;
       }
-      summary, section a { color: #ff8fc5; text-decoration: underline; }
-      summary { display: inline-block; max-width: 100%; padding-block: 4px; list-style: none; cursor: pointer; }
-      summary::-webkit-details-marker { display: none; }
-      details > summary::after {
-        content: "";
-        display: inline-block;
-        margin-inline-start: .4em;
-        border: .28em solid transparent;
-        border-top: .34em solid currentColor;
-        border-bottom: 0;
-        vertical-align: .14em;
+      .actions [data-choice="granted"] { color: #9d0c26; background: #fff; }
+      .actions [data-choice="denied"] { color: #ededed; background: #686868; }
+      .actions button:hover { filter: brightness(.94); }
+      :is(button, a):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+      @media (max-width: 520px) {
+        .actions { flex-direction: column; gap: 10px; padding-top: 18px; }
+        .actions button { width: 100%; }
       }
-      .read-less, details[open] .read-more { display: none; }
-      details[open] .read-less { display: inline; }
-      details[open] > summary::after { transform: rotate(180deg); }
-      .details-copy { clear: both; padding-top: 5px; }
-      p { margin: 0 0 2px; }
-      :is(button, summary, a):focus-visible { outline: 2px solid var(--cookie-blue); outline-offset: 2px; }
-      section { max-width: 246px; border: 0; border-radius: 12px; color: #fff; background: #c8102e; text-align: center; }
-      header { padding: 4px 8px 0; border: 0; color: inherit; background: transparent; }
-      .cookie-icon { top: 100%; right: 6px; color: #fff; }
-      .body { display: block; min-height: 40px; padding: 5px 48px 5px 7px; }
-      .choices { display: inline-flex; float: none; vertical-align: middle; margin-inline-end: 6px; }
-      details { display: inline; }
-      summary { vertical-align: middle; }
-      .choices button { min-width: 33px; min-height: 25px; padding: 2px 6px; border: 0; border-radius: 8px; color: #a10d26; background: #fff; }
-      summary, section a { color: #fff; }
-      :is(button, summary, a):focus-visible { outline-color: #fff; }
       .settings {
         display: var(--cookie-settings-display, block);
         position: fixed;
@@ -245,42 +220,35 @@
         text-decoration: underline;
       }
       .settings:focus-visible { outline-color: currentColor; }
-    </style><section role="region" aria-label="Valg af statistikcookies" hidden>
-      <header>
-        <h2 tabindex="-1">Tillad cookies?</h2>
-        <svg class="cookie-icon" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-          <path d="M19 2.7a17.3 17.3 0 1 0 18.3 17.2c-2.2.8-4.3-.1-5.4-1.8-2.7 1.7-5.8.3-6.4-2.7-4.5.5-7.9-3.8-6.3-7.7-2-.7-2.5-3.3-.2-5Z"
-            fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
-          <g fill="currentColor">
-            <circle cx="13" cy="12" r="2.3"/><circle cx="8.5" cy="20.5" r="1.5"/>
-            <circle cx="17.8" cy="20.4" r="1.8"/><circle cx="12.7" cy="29" r="2.5"/>
-            <circle cx="21" cy="32" r="1.5"/><circle cx="28.5" cy="26.4" r="2.5"/>
-            <circle cx="26" cy="5" r="1.5"/><circle cx="31.2" cy="10.3" r="1.9"/>
-            <circle cx="35.3" cy="4" r="1.3"/><circle cx="36.3" cy="13.1" r="1.3"/>
-          </g>
-        </svg>
-      </header>
-      <div class="body">
-        <div class="choices"><button type="button" data-choice="granted" aria-label="Ja, tillad statistikcookies">Ja</button><button type="button" data-choice="denied" aria-label="Nej, afvis statistikcookies">Nej</button></div>
-        <details>
-          <summary><span class="read-more">Læs mere</span><span class="read-less">Læs mindre</span></summary>
-          <div class="details-copy">
-            <p>Vi vil gerne se hvordan folk klikker sig rundt på siden.</p>
-            <p>Du kan ændre dit valg under Cookiesinstillinger nederst på forsiden.</p>
-            <a href="https://policies.google.com/technologies/partner-sites?hl=da" target="_blank" rel="noopener noreferrer">Sådan behandler Google oplysninger</a>
-          </div>
-        </details>
+    </style><dialog aria-modal="true" aria-labelledby="cookie-title" aria-describedby="cookie-copy">
+      <div class="content">
+        <h2 id="cookie-title" tabindex="-1">Cookies</h2>
+        <div id="cookie-copy">
+          <p>Vi vil gerne se hvordan folk klikker sig rundt på siden.</p>
+          <p>Du kan ændre dit valg under Cookiesinstillinger nederst på forsiden.</p>
+          <a href="https://policies.google.com/technologies/partner-sites?hl=da" target="_blank" rel="noopener noreferrer">Sådan behandler Google oplysninger</a>
+        </div>
       </div>
-    </section><button type="button" class="settings" hidden>Cookiesinstillinger</button>`;
-    banner = root.querySelector('section');
+      <div class="actions">
+        <button type="button" data-choice="denied">Afvis Cookies</button>
+        <button type="button" data-choice="granted">Accepter Cookies</button>
+      </div>
+    </dialog><button type="button" class="settings" hidden>Cookiesinstillinger</button>`;
+    banner = root.querySelector('dialog');
     preferenceButton = root.querySelector('.settings');
     root.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.choice)));
     preferenceButton.addEventListener('click', show);
+    banner.addEventListener('cancel', event => event.preventDefault());
+    root.addEventListener('keydown', event => { if (event.key === 'Escape' && banner.open) event.preventDefault(); }, true);
+    banner.addEventListener('close', () => {
+      if (!closingByChoice) { banner.showModal(); banner.querySelector('h2').focus({preventScroll:true}); }
+      closingByChoice = false;
+    });
     const choice=readConsent();
     consent=choice==='granted';
     start();
     const showForReview = preview && new URLSearchParams(location.search).get('cookie-preview') === '1';
-    if (!choice || showForReview) banner.hidden = false;
+    if (!choice || showForReview) show();
     else preferenceButton.hidden = false;
     attachInteractions(document);
     const seenFrames = new WeakSet();
