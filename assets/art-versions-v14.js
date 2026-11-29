@@ -63,14 +63,6 @@ chooser.addEventListener('focusout',event=>{if(!chooser.contains(event.relatedTa
 // Manual activation: arrows/Home/End move focus; Enter or Space selects the room.
 chooser.addEventListener('keydown',event=>{const index=buttons.indexOf(event.target);if(index<0)return;let next=index;if(event.key==='ArrowRight')next=(index+1)%buttons.length;else if(event.key==='ArrowLeft')next=(index+buttons.length-1)%buttons.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=buttons.length-1;else return;event.preventDefault();buttons[next].focus();});
 
-const catDialog = document.createElement('dialog');
-catDialog.className = 'art-cat-dialog';
-catDialog.setAttribute('aria-label', 'To sider af en sjæl');
-catDialog.innerHTML = `<header><h2>To sider af en sjæl</h2><button type="button" aria-label="Luk katteværket">×</button></header><img src="./assets/art-cat-updated.webp" alt="To sider af en sjæl, tekstilværk med katte">`;
-catDialog.querySelector('button').addEventListener('click', () => catDialog.close());
-catDialog.addEventListener('click', event => { if (event.target === catDialog) catDialog.close(); });
-document.body.append(catDialog);
-
 // Every projection uses one camera. Original artwork pixels never enter imagegen.
 const W=1280,H=720,VP=[640,360],DEPTH=8.6;
 const camera=5.8, roomWidth=8, roomHeight=3.4, focal=1280*camera/roomWidth;
@@ -83,6 +75,48 @@ function homography(src,dst){
 const quad=(x0,x1,y0,y1,z)=>[point(x0,y1,z),point(x1,y1,z),point(x1,y0,z),point(x0,y0,z)];
 function sideQuad(side,z,len,bottom,top){const x=side==='left'?-roomWidth/2:roomWidth/2;const q=[point(x,top,z),point(x,top,z+len),point(x,bottom,z+len),point(x,bottom,z)];return side==='left'?q:[q[1],q[0],q[3],q[2]];}
 function image(layer,src,corners,width=300,height=300){const el=document.createElement('img');el.src=src;el.alt='';el.className='art-original';el.dataset.galleryQuad=JSON.stringify(corners);el.style.width=width+'px';el.style.height=height+'px';el.style.transform=homography([[0,0],[width,0],[width,height],[0,height]],corners);layer.append(el);return el;}
+function artworkImage(layer,src,corners,title,number,width,height){
+ const photo=image(layer,src,corners,width,height);
+ photo.dataset.artTitle=title;
+ if(number)photo.dataset.artNumber=number;
+}
+const rectangle=(left,top,right,bottom)=>[[left,top],[right,top],[right,bottom],[left,bottom]];
+
+function ensureArtworkControls(hitMap,layer,version){
+ if(hitMap.querySelector(`.art-work-controls[data-room="${version}"]`))return;
+ const controls=document.createElement('div');
+ controls.className='art-work-controls';
+ controls.dataset.room=version;
+ const works=[...layer.querySelectorAll('img[data-art-title]')].map(photo=>({
+  title:photo.dataset.artTitle,number:photo.dataset.artNumber,source:photo.getAttribute('src'),corners:JSON.parse(photo.dataset.galleryQuad)
+ }));
+ if(version===2)works.push({title:'Voksen Dukke Leg',index:0,corners:rectangle(394,267,885,477)});
+ // In the passage, read each block of pictures by row before moving right.
+ if(version!==4)works.sort((a,b)=>a.corners[0][0]-b.corners[0][0]);
+ if(version===3){
+  // The four displayed ceramic pieces share one photograph. These bounds
+  // use the same room coordinates as the projected paintings.
+  for(const [position,[index,left,top,right,bottom]] of [
+   [4,183,493,269,572], [0,468,509,780,625], [2,784,395,909,488], [7,1001,522,1133,591]
+  ].entries())works.push({title:'Kongeligt Porcelæn',number:position+1,index,corners:rectangle(left,top,right,bottom)});
+ }
+ for(const {title,number,source,index,corners} of works){
+  const xs=corners.map(([x])=>x),ys=corners.map(([,y])=>y);
+  const left=Math.min(...xs),top=Math.min(...ys),width=Math.max(...xs)-left,height=Math.max(...ys)-top;
+  const points=corners.map(([x,y])=>`${x-left},${y-top}`).join(' ');
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='art-hotspot art-work-hotspot';
+  button.dataset.artTitle=title;
+  if(source)button.dataset.artSource=source;
+  else button.dataset.artSeriesIndex=index;
+  button.setAttribute('aria-label',`Åbn ${title}${number?` — værk ${number}`:''}`);
+  button.style.cssText=`left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
+  button.innerHTML=`<svg class="art-work-focus" viewBox="0 0 ${width} ${height}" aria-hidden="true"><polygon class="art-work-focus-dark" points="${points}"/><polygon class="art-work-focus-bright" points="${points}"/></svg>`;
+  controls.append(button);
+ }
+ hitMap.append(controls);
+}
 // One physical skirting height for rooms and passage; the opaque foot overlaps
 // the floor slightly so anti-aliased image edges cannot expose the slide background.
 const skirtingHeight=.16,skirtingFoot=-.025;
@@ -157,9 +191,9 @@ function ensureLayers(ship,hitMap,version){
  placeSurfaces(ship,version,backdrop);
  let layer=hitMap.querySelector(`.art-preserved-layer[data-room="${version}"]`);
  if(!layer){layer=document.createElement('div');layer.className='art-preserved-layer';layer.dataset.room=version;layer.setAttribute('aria-hidden','true');if(version!==4)roomWalls(layer);
- if(version===2){[4,5,6,7,8,9].forEach((n,i)=>image(layer,`./archive/art/IMG_418${n}.jpg`,sideQuad('left',.12+i*1.04,1,1.1,2.3),300,360));
- image(layer,'./archive/art/selfportrait_01.jpg',sideQuad('right',.3,1.2,1.1,2.3));
- image(layer,'./archive/art/selfportrait_02.jpg',sideQuad('right',1.8,1.2,1.1,2.3));
+ if(version===2){[4,5,6,7,8,9].forEach((n,i)=>artworkImage(layer,`./archive/art/IMG_418${n}.jpg`,sideQuad('left',.12+i*1.04,1,1.1,2.3),'Selvportrætter i Trashdrag',i+1,300,360));
+ artworkImage(layer,'./archive/art/selfportrait_01.jpg',sideQuad('right',.3,1.2,1.1,2.3),'Selvportrætter',2);
+ artworkImage(layer,'./archive/art/selfportrait_02.jpg',sideQuad('right',1.8,1.2,1.1,2.3),'Selvportrætter',1);
  const installation=document.createElement('img');installation.className='art-installation-original';installation.src='./assets/art2-fixed-installation-v2.webp';installation.alt='';layer.append(installation);
  const bench=document.createElement('div');bench.className='art-fixed-bench';layer.append(bench);
  }else if(version===4){
@@ -171,31 +205,28 @@ function ensureLayers(ship,hitMap,version){
   el.style.transform=homography(src,dst);layer.append(el);
  }
  addSkirting(layer,true);
- [1,2,3,4,5,6].forEach((n,i)=>image(layer,`./archive/art/IMG0010_0${n}.jpg`,[[310+(i%3)*225,220+Math.floor(i/3)*155],[510+(i%3)*225,220+Math.floor(i/3)*155],[510+(i%3)*225,343+Math.floor(i/3)*155],[310+(i%3)*225,343+Math.floor(i/3)*155]],500,307));
- image(layer,'./assets/art-pige.webp',[[1030,240],[1192,240],[1192,456],[1030,456]],300,400);
  // Six 30 cm originals on the same frontal wall, using its physical camera scale.
  [1,2,3,4,5,6].forEach((n,i)=>{
   const x=-3.15+(i%2)*.40,bottom=2.02-Math.floor(i/2)*.40;
-  image(layer,`./assets/art-dunst-0${n}.webp`,quad(x,x+.30,bottom,bottom+.30,0),1024,1024);
+  artworkImage(layer,`./assets/art-dunst-0${n}.webp`,quad(x,x+.30,bottom,bottom+.30,0),'kunst i dunst, Kollager, 30×30 cm',n,1024,1024);
  });
- }else{[1,2,3,4,5,6].forEach((n,i)=>image(layer,`./archive/art/${n}_400.jpg`,sideQuad('left',.05+i*1.4,1.2,1.1,2.3)));['hipie','hands','raab','finger','hair','wispher'].forEach((f,i)=>image(layer,`./archive/art/${f}.jpg`,sideQuad('right',.05+(5-i)*1.4,1.2,1.1,2.3)));image(layer,'./assets/art-cat-updated.webp',quad(-2.4,2.4,.30,.30+4.8*1106/1860,DEPTH),1860,1106);addCeramics(layer);}
+ [1,2,3,4,5,6].forEach((n,i)=>{
+  const left=310+(i%3)*225,top=220+Math.floor(i/3)*155;
+  artworkImage(layer,`./archive/art/IMG0010_0${n}.jpg`,rectangle(left,top,left+200,top+123),'Maleriserie',n,500,307);
+ });
+ artworkImage(layer,'./assets/art-pige.webp',rectangle(1030,240,1192,456),'Pige',null,300,400);
+ }else{
+ [1,2,3,4,5,6].forEach((n,i)=>artworkImage(layer,`./archive/art/${n}_400.jpg`,sideQuad('left',.05+i*1.4,1.2,1.1,2.3),'Det Skjulte Kys',n));
+ ['hipie','hands','raab','finger','hair','wispher'].forEach((f,i)=>artworkImage(layer,`./archive/art/${f}.jpg`,sideQuad('right',.05+(5-i)*1.4,1.2,1.1,2.3),'Færøske Selvportrætter',i+1));
+ artworkImage(layer,'./assets/art-cat-updated.webp',quad(-2.4,2.4,.30,.30+4.8*1106/1860,DEPTH),'To sider af en sjæl',null,1860,1106);
+ addCeramics(layer);
+ }
  hitMap.append(layer);}
- layer.style.setProperty('--art-scale',String(hitMap.clientWidth/W));
+ hitMap.style.setProperty('--art-scale',String(hitMap.clientWidth/W));
+ ensureArtworkControls(hitMap,layer,version);
 }
 window.addEventListener('resize',()=>update());
 
-function ensureCatHotspot() {
-  const hitMap = document.querySelector('.ship.section-4.is-open .art-hit-map');
-  if (!hitMap) return;
-  if (hitMap.querySelector('.art-cat-hotspot')) return;
-  const hotspot = document.createElement('button');
-  hotspot.type = 'button';
-  hotspot.className = 'art-hotspot art-cat-hotspot';
-  hotspot.setAttribute('aria-label', 'Åbn To sider af en sjæl');
-  hotspot.style.cssText = 'left:38%;top:30%;width:25%;height:33%;';
-  hotspot.addEventListener('click', () => catDialog.showModal());
-  hitMap.append(hotspot);
-}
 let activeMotion=false,queuedDestination=null,travelAnimation=null,lastGalleryMap=null;
 let scheduled = false;
 function update(force=false) {
@@ -213,10 +244,7 @@ function update(force=false) {
   if (artPresent && selectedVersion > 1) {
     const hitMap=document.querySelector('.ship.has-section.section-4 .art-hit-map');
     if(hitMap){warmGalleryImages();ensureLayers(hitMap.closest('.ship'),hitMap,selectedVersion);if(artOpen)ensureOpeningReady(hitMap.closest('.ship'),hitMap);}
-    if (selectedVersion === 3) ensureCatHotspot();
-    if (selectedVersion === 4) {ensurePigeHotspot(hitMap);ensureDunstHotspots(hitMap);}
   }
-  else if (catDialog.open) catDialog.close();
   // Keep finished room canvases while visitors browse other sections. Reopening
   // Kunst can then reuse them instead of rebuilding the gallery from scratch.
   syncTabs();
@@ -512,24 +540,7 @@ document.addEventListener('pointerup',releaseRoomGesture);
 document.addEventListener('pointercancel',releaseRoomGesture);
 document.addEventListener('click',event=>{if(performance.now()<suppressClickUntil&&event.target.closest('.art-room')){event.preventDefault();event.stopImmediatePropagation();}},true);
 
-const pigeDialog=document.createElement('dialog');pigeDialog.className='art-cat-dialog';pigeDialog.setAttribute('aria-label','Pige');pigeDialog.innerHTML='<header><h2>Pige</h2><button type="button" aria-label="Luk Pige">×</button></header><img src="./assets/art-pige.webp" alt="Pige, tekstilværk">';document.body.append(pigeDialog);pigeDialog.querySelector('button').onclick=()=>pigeDialog.close();pigeDialog.onclick=e=>{if(e.target===pigeDialog)pigeDialog.close();};
-function ensurePigeHotspot(map){
- if(map.querySelector('.art-pige-hotspot'))return;
- const b=document.createElement('button');b.type='button';b.className='art-hotspot art-pige-hotspot';b.setAttribute('aria-label','Åbn Pige');b.onclick=()=>pigeDialog.showModal();map.append(b);
-}
-
-function ensureDunstHotspots(map){
- if(map.querySelector('.art-dunst-hotspot'))return;
- map.querySelectorAll('.art-preserved-layer[data-room="4"] .art-original[src*="art-dunst-"]').forEach((photo,index)=>{
-  const corners=JSON.parse(photo.dataset.galleryQuad),xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]);
-  const b=document.createElement('button');b.type='button';b.className='art-hotspot art-dunst-hotspot';
-  b.setAttribute('aria-label','Åbn kunst i dunst, Kollager, 30×30 cm');b.dataset.artSeriesIndex=String(index);
-  b.style.cssText=`left:${Math.min(...xs)/W*100}%;top:${Math.min(...ys)/H*100}%;width:${(Math.max(...xs)-Math.min(...xs))/W*100}%;height:${(Math.max(...ys)-Math.min(...ys))/H*100}%;`;
-  map.append(b);
- });
-}
-
-import { installArtViewer } from './art-viewer.js?v=20261016-direct-route-1';
+import { installArtViewer } from './art-viewer.js?v=20261129-artwork-keyboard';
 installArtViewer({getVersion:()=>selectedVersion,homography});
 
 update();

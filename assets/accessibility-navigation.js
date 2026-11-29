@@ -108,6 +108,14 @@ function orderedControls() {
   if(selectedYear?.isConnected){
     content=content.filter(node=>selectedYear.contains(node));
   }
+  const shareIndex=content.findIndex(node=>node.matches('.section-share[data-section="tidslinje"] .section-share-link'));
+  if(shareIndex!==-1){
+    const lastSearchControl=content.findLast(node=>node.closest('.timeline-search'));
+    if(lastSearchControl){
+      const [share]=content.splice(shareIndex,1);
+      content.splice(content.indexOf(lastSearchControl)+1,0,share);
+    }
+  }
   return [...tabs,...orderedTimeline,...content,...(visible(face)?[face]:[])];
 }
 let scheduled=false;

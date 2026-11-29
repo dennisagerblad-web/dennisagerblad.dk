@@ -10,6 +10,7 @@
 /* One keyboard focus treatment across the current website. */
 :root { --aa-focus-dark:#061b57; --aa-focus-bright:#eaff00; }
 body :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible,
+html[data-aa-input="keyboard"] .timeline-search-field:has(input:focus-visible),
 body iframe.aa-frame-focused {
   outline:2px dashed var(--aa-focus-bright) !important;
   outline-offset:2px !important;
@@ -25,6 +26,13 @@ body :is(.art-hotspot):focus-visible {
 }
 /* The photographic room layers otherwise cover the focused hit area's lines. */
 .art-hotspot:focus-visible { z-index:5; }
+/* Trace the projected painting instead of the rectangular hit area. */
+body .art-work-hotspot:focus-visible { outline:none !important; box-shadow:none !important; }
+.art-work-focus { position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;visibility:hidden; }
+html[data-aa-input="keyboard"] .art-work-hotspot:focus-visible .art-work-focus { visibility:visible; }
+.art-work-focus polygon { fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round; }
+.art-work-focus-dark { stroke:var(--aa-focus-dark);stroke-width:4px; }
+.art-work-focus-bright { stroke:var(--aa-focus-bright);stroke-width:2px;stroke-dasharray:6 4; }
 /* The return face is a polygon: draw the focus lines along its actual edge. */
 body .panel-0:focus-visible { outline:none !important; box-shadow:none !important; }
 .aa-face-focus { position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden; }
@@ -40,11 +48,6 @@ body .panel-0:focus-visible { outline:none !important; box-shadow:none !importan
 body :is(.art-focus-close,.tg-close,.timeline-popup-close,.performance-lightbox-close,.art-series-close,button[aria-label^="Luk"]) {
   width:44px !important;height:44px !important;min-width:44px !important;min-height:44px !important;
   padding:0 !important;border-radius:50% !important;
-}
-body .art-focus-viewer .art-focus-close:focus-visible {
-  outline: 2px solid #fff !important;
-  outline-offset: 2px !important;
-  box-shadow: none !important;
 }
 body .life-year[tabindex="-1"]:focus {outline:none !important;box-shadow:none !important;}
 

@@ -70,7 +70,8 @@ export function installArtViewer({getVersion,homography}){
  async function open(button,event,title,files){
   if(busy||state)return;busy=true;const token=++sequence;
   const candidates=wallImages().filter(el=>files.some(src=>new URL(src,document.baseURI).href===el.src));
-  let index=0;if(button.dataset.artSeriesIndex!==undefined){index=Number(button.dataset.artSeriesIndex);}else if(candidates.length){const chosen=candidates.reduce((best,el)=>{const r=el.getBoundingClientRect(),d=Math.hypot(event.clientX-(r.left+r.width/2),event.clientY-(r.top+r.height/2));return !best||d<best.d?{el,d}:best;},null).el;index=files.findIndex(src=>new URL(src,document.baseURI).href===chosen.src);}
+  const sourceIndex=files.indexOf(button.dataset.artSource);
+  let index=0;if(sourceIndex!==-1){index=sourceIndex;}else if(button.dataset.artSeriesIndex!==undefined){index=Number(button.dataset.artSeriesIndex);}else if(candidates.length){const chosen=candidates.reduce((best,el)=>{const r=el.getBoundingClientRect(),d=Math.hypot(event.clientX-(r.left+r.width/2),event.clientY-(r.top+r.height/2));return !best||d<best.d?{el,d}:best;},null).el;index=files.findIndex(src=>new URL(src,document.baseURI).href===chosen.src);}
   else if(title==='Kongeligt Porcelæn'){const n=[...button.parentElement.children].indexOf(button);index=({6:4,7:0,8:2,9:7})[n]??0;}
   const r=button.getBoundingClientRect();state={title,files,index,button,origin:rectangle(r.left,r.top,r.width,r.height)};
   try{primary=await picture(files[index],'art-focus-image art-focus-primary');if(token!==sequence)return;
@@ -88,7 +89,7 @@ export function installArtViewer({getVersion,homography}){
   await Promise.all([animateArtwork(img,from,to),...((installation||state.title==='Kongeligt Porcelæn')?[animate(img,[{opacity:1},{opacity:0}])]:[]),animate(shade,[{opacity:1},{opacity:0}]),animate(header,[{opacity:1},{opacity:0}])]);
   await finish();busy=false;
  }
- document.addEventListener('click',event=>{const button=event.target.closest('.ship.section-4.is-open .art-hotspot');if(!button)return;const title=(window.DennisLanguage?.sourceAttribute(button,'aria-label')||button.getAttribute('aria-label'))?.replace(/^Åbn /,'');if(!sets[title])return;event.preventDefault();event.stopImmediatePropagation();const files=title==='Selvportrætter'&&getVersion()===2?[...sets[title]].reverse():sets[title];open(button,event,title,files);},true);
+ document.addEventListener('click',event=>{const button=event.target.closest('.ship.section-4.is-open .art-hotspot');if(!button)return;const title=button.dataset.artTitle||(window.DennisLanguage?.sourceAttribute(button,'aria-label')||button.getAttribute('aria-label'))?.replace(/^Åbn /,'');if(!sets[title])return;event.preventDefault();event.stopImmediatePropagation();const files=title==='Selvportrætter'&&getVersion()===2?[...sets[title]].reverse():sets[title];open(button,event,title,files);},true);
  close.onclick=shut;previous.onclick=()=>move(-1);next.onclick=()=>move(1);shade.onclick=shut;
  dialog.addEventListener('cancel',e=>{e.preventDefault();shut();});
  dialog.addEventListener('keydown',e=>{
