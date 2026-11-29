@@ -210,7 +210,7 @@
       .settings {
         display: var(--cookie-settings-display, block);
         position: fixed;
-        inset: auto calc(6px + env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom)) auto;
+        inset: auto auto calc(8px + env(safe-area-inset-bottom)) calc(clamp(102px, 10vw, 140px) + env(safe-area-inset-left));
         min-height: 44px;
         padding: 0 4px;
         border: 0;
