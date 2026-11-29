@@ -1972,8 +1972,6 @@ export const timelineEntries = [
     "date": "2017-05-10",
     "category": "Fotosession",
     "title": "Fotos af Sarah Rachel Rignel Fresco",
-    "creditName": "Sarah Rachel Rignel Fresco",
-    "creditPrefix": "Foto:",
     "group": "live",
     "href": null,
     "year": 2017,
@@ -4206,9 +4204,9 @@ export const timelineEntries = [
     "group": "music",
     "href": "./archive/legacy/200_calendar/2011/11_09_03_sproghoved/cd_sproghoved.html",
     "details": "Billeder fra udgivelsen af mit soloalbum Dennis Agerblad sings Tóroddur Poulsen.",
-    "thumbnail": "./archive/timeline/music/2011-09-03-release-01.webp",
+    "thumbnail": "./archive/legacy/200_calendar/2011/11_09_03_sproghoved/sproghoved_300x300.jpg",
     "thumbnailFit": "contain",
-    "thumbnailPreview": "./assets/timeline-thumbs/2011-09-03-release-preview.webp",
+    "thumbnailPreview": "./archive/legacy/200_calendar/2011/11_09_03_sproghoved/sproghoved_300x300.jpg",
     "popupParagraphs": [
       "Jeg udgav mit soloalbum \"Dennis Agerblad sings Tóroddur Poulsen\". På et af billederne ses Maria Maud."
     ],
@@ -5886,6 +5884,7 @@ export const timelineEntries = [
     "group": "media",
     "href": "./archive/legacy/200_calendar/2005/05_09_28_videomarathon/dennis_agerblad.html",
     "thumbnail": "./archive/legacy/200_calendar/2005/05_09_28_videomarathon/miss_ond_else_01.jpg",
+    "videoId": "bWTwdySaEb4",
     "shortTitle": "Misundelse, film, København",
     "thumbnailPreview": "./assets/timeline-thumbs/dc66d1c4d7109a9a.webp"
   },
@@ -6039,11 +6038,11 @@ export const timelineEntries = [
     "display": "17.03.2005",
     "year": 2005,
     "category": "CD-udgivelse",
-    "title": "Jeg bidrog med to sange til Dunst-opsamlingen “Odéur”.",
+    "title": "Odéur performancegruppen dunst første album",
     "group": "music",
     "href": "./archive/legacy/200_calendar/2005/05_03_17_odeur_dunst_cd/cd.html",
     "thumbnail": "./archive/timeline/dunst-odeur.jpg",
-    "shortTitle": "Jeg bidrog med to sange til Dunst-opsamlingen “Odéur”.",
+    "shareAliases": ["2005-03-17|CD-udgivelse|Jeg bidrog med to sange til Dunst-opsamlingen “Odéur”."],
     "thumbnailPreview": "./assets/timeline-thumbs/7edf076feaf6453d.webp"
   },
   {

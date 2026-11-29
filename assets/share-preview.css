@@ -1,11 +1,11 @@
 .timeline-overlay :is(.timeline-popup,.tg-dialog) .site-share-button {position:absolute;top:8px;right:54px;display:flex;align-items:center;gap:5px;height:44px;box-sizing:border-box;padding:5px 9px;border:0;border-radius:7px;background:transparent;color:#fff;font:600 12px/1 Helvetica,Arial,sans-serif;letter-spacing:.04em;cursor:pointer;}
 .site-share-button svg {width:17px;height:17px;fill:currentColor;stroke:none;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;}
-.timeline-overlay :is(.timeline-popup,.tg-dialog) h2 {padding-right:95px;}
-.timeline-overlay :is(.timeline-popup,.tg-dialog) .site-share-panel {position:absolute;z-index:20;top:56px;right:20px;box-sizing:border-box;width:min(210px,calc(100% - 40px));padding:10px;border:0;border-radius:12px;background:rgb(var(--timeline-year-rgb));color:#fff;box-shadow:0 12px 40px #0009;font:15px/1.45 Helvetica,Arial,sans-serif;}
+.timeline-overlay :is(.timeline-popup,.tg-dialog) .site-share-panel {position:absolute;z-index:20;top:56px;right:20px;box-sizing:border-box;width:156px;padding:4px;border:0;border-radius:12px;background:rgb(var(--timeline-year-rgb));color:#fff;box-shadow:0 12px 40px #0009;font:15px/1.45 Helvetica,Arial,sans-serif;}
 .site-share-panel[hidden]{display:none!important;}
 .timeline-overlay .site-share-panel p{margin:8px 0 12px;font:14px/1.45 Helvetica,Arial,sans-serif;}
 .site-share-panel input {box-sizing:border-box;width:100%;padding:9px;margin-bottom:12px;border:1px solid #777;border-radius:5px;background:#303030;color:#eee;font:13px Helvetica,Arial,sans-serif;}
-.timeline-overlay .site-share-panel button{position:static;display:block;width:100%;height:auto;padding:10px 14px;margin-top:0;border:0;border-radius:6px;background:transparent;color:#fff;font:600 14px/1.4 Helvetica,Arial,sans-serif;cursor:pointer;}
+.timeline-overlay .site-share-panel button{position:static;display:block;width:100%;height:auto;padding:8px 10px;margin-top:0;min-height:36px;text-align:left;border:0;border-radius:6px;background:transparent;color:#fff;font:600 14px/1.4 Helvetica,Arial,sans-serif;cursor:pointer;}
+.timeline-overlay .site-share-panel button + button{border-top:1px solid #ffffff40;border-radius:0;}
 .site-share-status:empty{display:none;}
 .site-share-button:focus-visible,.site-share-panel button:focus-visible,.site-share-panel input:focus-visible {outline:3px solid #ffe66a;outline-offset:3px;}
 
@@ -18,7 +18,6 @@
 
 /* Shared Timeline top row; 20px refers to the visible ×, inside its 44px hit area. */
 .timeline-overlay :is(.timeline-popup,.tg-dialog) :is(.timeline-popup-date,.tg-date){padding-right:122px;}
-.timeline-overlay :is(.timeline-popup,.tg-dialog) h2{padding-right:0;}
 /* Keep the existing sticky control wrapper when the dialog scrolls. */
 .timeline-overlay .tg-actions .tg-close{top:-17px;right:-14px;}
 .timeline-overlay .tg-actions .site-share-button{top:-17px;right:38px;}

@@ -4,10 +4,10 @@ import {loadTimelineImage} from './timeline-image-loading.js?v=20261027-performa
 /* Named timeline effects: Grow, Paint, Morph and Contrast.
    Paint adapted from paniq's MIT-licensed GL Transitions shader.
    See timeline-gallery-LICENSE.txt. No UI Initiative code is included. */
-import { timelineDate } from './timeline-ui.js?v=20261129-timeline-landing';
+import { timelineDate } from './timeline-ui.js?v=20261129-timeline-popup-flow';
 import { attachPinchZoom } from './pinch-zoom.js?v=20261128-timeline-mobile-1';
 import { videoEmbedURL } from './video-embed-url.js?v=20261012-video-history-1';
-import { timelineEntries } from '../content/timeline/entries.js?v=20261129-timeline-landing';
+import { timelineEntries } from '../content/timeline/entries.js?v=20261129-timeline-popup-flow';
 import { timelinePopupParagraphs, timelinePopupGroup, timelineGalleryDetails } from './timeline-popup-content.js?v=20261022-popup-texts-1';
 let dataPromise;
 let closeActive;
@@ -19,9 +19,9 @@ export function selectTimelineSearchImage(entry, src) {
 const assetBase = new URL('../', import.meta.url);
 const absolute = src => new URL(src, assetBase).href;
 const loadData = () => dataPromise ||= Promise.all([
-  '../content/timeline/galleries.json?v=20261129-timeline-landing',
+  '../content/timeline/galleries.json?v=20261129-timeline-popup-flow',
   '../content/timeline/image-metadata.json?v=20261027-performance-quality-1',
-  '../content/timeline/popup-content.json?v=20261129-timeline-landing',
+  '../content/timeline/popup-content.json?v=20261129-timeline-popup-flow',
   '../content/timeline/video-texts.json?v=20261108-video-headings-1',
 ].map(async (path,index) => {
   for (let attempt=0;attempt<2;attempt++) {
@@ -335,6 +335,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   const close = button('×','Luk billedvisning', () => cleanup()); close.className = 'tg-close';
   const actions=el('div','tg-actions'); actions.append(close);
   const mobileGallery = el('div', 'tg-mobile-gallery');
+  const leadVideo = el('div','tg-lead-video');
   const viewer = el('div','tg-viewer');
   const stage = el('div','tg-stage'); stage.setAttribute('role','group'); stage.setAttribute('aria-roledescription','karrusel');
   stage.dataset.effect=effectName;
@@ -354,18 +355,17 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   const rotation=button('','Start automatiske billedskift',toggleRotation); rotation.className='tg-rotation'; rotation.hidden=true;
 
   stage.append(previous,next,announcement,rotation); viewer.append(stage);
-  dialog.append(actions,header,viewer); overlay.append(dialog); document.body.append(overlay);
+  dialog.append(actions,leadVideo,header,viewer); overlay.append(dialog); document.body.append(overlay);
   let closed = false, index = 0, items = [], media = {}, descriptions = [], composites = {}, related = {}, drawing = null, request = 0;
   let frame = 0, transition = null, busy = false, startTouch = null, layoutFrame=0, autoplayTimer=0;
   let scene = null, drag = null, swipe = null, paused = typeof options.autoplay==='boolean' ? !options.autoplay : explicitImage ? true : sharedSelection?.paused ?? false, rotationPointerPaused = null;
-  let layoutKey, contentReady=false, detailsBeforeExpansion;
+  let layoutKey, contentReady=false;
   const mobile = matchMedia('(max-width: 760px), (max-width: 1100px) and (max-height: 600px)');
   const portraitMobile = matchMedia('(max-width: 760px) and (orientation: portrait)');
-  const isTimelineMobile = () => mobile.matches && /^\/tidslinje(?:\/|$)/.test(location.pathname);
   const zoom = attachPinchZoom(stage, (scale,x,y) => {
     zoomImage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     stage.classList.toggle('is-zoomed', scale > 1.01);
-  }, () => { cancelScene(); startTouch = null; pauseRotation(); }, false, () => !isTimelineMobile());
+  }, () => { cancelScene(); startTouch = null; pauseRotation(); }, false, () => !mobile.matches);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const cache = new Map();
   const compositeSources = new Map();
@@ -381,25 +381,12 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     return compose(image,width,height,shouldBackdrop(),displayRatio,background,Boolean(topBackground));
   }
 
-  function updateExpandedCopy() {
-    const more = details.querySelector('.tg-more');
-    if (!more) return;
-    if (portraitPhotoFlow()) {
-      detailsBeforeExpansion ??= more.open;
-      more.open = true;
-    } else if (detailsBeforeExpansion !== undefined) {
-      more.open = detailsBeforeExpansion;
-      detailsBeforeExpansion = undefined;
-    }
-  }
-
   function applyMobileLayout(enabled) {
     if (enabled !== hasMobilePhotos()) {
       if (enabled) {
         dialog.insertBefore(mobileGallery, viewer);
-        mobileGallery.append(stage, header);
-        for (const property of ['width', 'height', 'max-height']) dialog.style.removeProperty(property);
-        for (const property of ['max-height', 'overflow']) header.style.removeProperty(property);
+        mobileGallery.append(stage);
+        if (!leadVideo.hasChildNodes()) mobileGallery.append(header);
         for (const property of ['height', 'aspect-ratio']) stage.style.removeProperty(property);
         zoom.reset();
       } else {
@@ -410,7 +397,6 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       }
       dialog.toggleAttribute('data-mobile-layout', enabled);
     }
-    updateExpandedCopy();
     return enabled;
   }
 
@@ -462,56 +448,30 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   }
   function layout() {
     if (closed) return;
-    const timelineMobile = isTimelineMobile();
+    const timelineMobile = mobile.matches;
     dialog.toggleAttribute('data-mobile-controls', timelineMobile);
-    if (applyMobileLayout(timelineMobile && items.length > 0)) return;
-    const vh=window.visualViewport?.height || innerHeight, vw=document.documentElement.clientWidth;
-    const compact=mobile.matches, portrait=portraitMobile.matches;
-    // The same layout applies to every entry and tab. Once populated, only a
-    // viewport-width/orientation change may change the popup's outer frame.
-    const key=`${vw}:${compact}:${portrait}`;
+    applyMobileLayout(timelineMobile && items.length > 0);
+    if (timelineMobile) {
+      for (const property of ['width','max-height']) dialog.style.removeProperty(property);
+      for (const property of ['height','aspect-ratio']) stage.style.removeProperty(property);
+      layoutKey = null;
+      return;
+    }
+    const vh=window.visualViewport?.height || innerHeight;
+    const vw=document.documentElement.clientWidth;
+    const key=`${vw}:${Math.round(vh)}`;
     if (contentReady && layoutKey===key) return;
-    const padding=40, margin=compact ? (portrait ? 16 : 20) : 32;
-    const maxH=vh-margin*2, maxW=Math.min(vw-margin*2,1200);
-    const videos=[...dialog.querySelectorAll('.video-frame')];
-    const hasMedia=items.length>0 || videos.length>0;
-    const ratios=mobileGalleryRatios(items,media);
-    const widest=videos.length ? Math.max(items.length ? ratios.widest : 0,16/9) : ratios.widest;
-    const tallest=videos.length ? Math.min(items.length ? ratios.tallest : 16/9,16/9) : ratios.tallest;
-    header.style.maxHeight=`${Math.floor(hasMedia ? maxH*.34 : maxH-padding)}px`;
-    header.style.overflow='auto';
-    const flowHeight=node=>{
-      const style=getComputedStyle(node);
-      if (style.position==='absolute' || style.position==='fixed' || style.display==='none') return 0;
-      return node.getBoundingClientRect().height+(parseFloat(style.marginTop)||0)+(parseFloat(style.marginBottom)||0);
-    };
-    let width=hasMedia ? maxW : Math.min(maxW,compact ? 1200 : 900);
-    if (hasMedia && !portrait) {
-      for (let attempt=0;attempt<16;attempt++) {
-        dialog.style.width=`${Math.floor(width)}px`;
-        const available=Math.max(1,maxH-padding-flowHeight(header));
-        const nextWidth=Math.min(maxW,Math.max(compact ? padding+1 : 360,available*widest+padding));
-        if (Math.abs(nextWidth-width)<1) { width=nextWidth; break; }
-        width=nextWidth;
-      }
-    }
+    const maxH=vh-64;
+    const maxW=Math.min(vw-64,1200);
+    const hasVideo=Boolean(dialog.querySelector('.video-frame'));
+    const ratio=galleryRatio(items,media);
+    const width=Math.min(maxW,Math.max(Math.min(580,maxW),(maxH-120)*(hasVideo ? 16/9 : ratio)+40));
     dialog.style.width=`${Math.floor(width)}px`;
-    const available=Math.max(1,maxH-padding-flowHeight(header));
+    dialog.style.maxHeight=`${Math.floor(maxH)}px`;
     if (items.length) {
-      // Each media area fits the available height. Stacked videos and photos
-      // scroll inside the same popup; they cannot squeeze its width to zero.
-      const imageRatio=galleryRatio(items,media);
-      const frameHeight=portrait ? Math.min((Math.floor(width)-padding)/tallest,available)
-        : compact ? available : Math.min((Math.floor(width)-padding)/imageRatio,available);
-      stage.style.height=`${frameHeight}px`; stage.style.aspectRatio='auto';
+      stage.style.height=`${Math.round(Math.min((width-40)/ratio,maxH*.78))}px`;
+      stage.style.aspectRatio='auto';
     }
-    for (const video of videos) {
-      video.style.width=`min(100%,${Math.floor(available*16/9)}px)`;
-      video.style.marginLeft=video.style.marginRight='auto';
-    }
-    const contentHeight=padding+[...dialog.children].reduce((sum,node)=>sum+flowHeight(node),0);
-    dialog.style.height=`${compact && !portrait && hasMedia ? maxH : Math.min(maxH,contentHeight)}px`;
-    dialog.style.maxHeight=`${maxH}px`;
     if (contentReady) layoutKey=key;
   }
   function size() {
@@ -662,7 +622,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     if (!swipe) return;
     const gesture = swipe;
     swipe = null;
-    if (gesture.id !== null && stage.hasPointerCapture(gesture.id)) stage.releasePointerCapture(gesture.id);
+    if (typeof gesture.id === 'number' && stage.hasPointerCapture(gesture.id)) stage.releasePointerCapture(gesture.id);
     cancelAnimationFrame(gesture.frame);
     gesture.side?.layer?.remove();
     if (!gesture.horizontal) return;
@@ -689,7 +649,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     stage.style.setProperty('--tg-swipe-offset',`${gesture.offset}px`);
     if (!side?.layer) return;
     side.layer.style.transform = `translate3d(${gesture.offset+side.direction*width}px,0,0)`;
-    if (gesture.portrait) {
+    if (gesture.portrait && gesture.id === null) {
       const progress = Math.abs(gesture.offset)/width;
       stage.style.setProperty('--tg-swipe-height',`${height+(side.height-height)*progress}px`);
     }
@@ -751,7 +711,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     const dy = event.clientY-gesture.y;
     if (!gesture.horizontal) {
       if (Math.abs(dy)>8 && Math.abs(dy)>Math.abs(dx)) { clearSwipe(); return; }
-      if (Math.abs(dx)<6 || Math.abs(dx)<Math.abs(dy)*1.3) return;
+      if (Math.abs(dx)<6 || Math.abs(dx)<=Math.abs(dy)) return;
       // Start from the painted slide and cancel any pending or active effect.
       ++request;
       cancelScene();
@@ -765,7 +725,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       stage.setAttribute('aria-busy','true');
       stage.style.setProperty('--tg-swipe-current-height',`${gesture.height}px`);
       stage.classList.add('is-swiping');
-      stage.setPointerCapture(gesture.id);
+      if (gesture.id !== 'touch') stage.setPointerCapture(gesture.id);
     }
     const direction = dx < 0 ? 1 : -1;
     if (dx && direction !== gesture.side?.direction) selectSwipeSide(gesture,direction);
@@ -779,10 +739,10 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       return;
     }
     gesture.id = null;
-    if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+    if (typeof event.pointerId === 'number' && stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
     const distance = Math.abs(gesture.offset);
     const quickFlick = distance >= 24 && distance > (performance.now()-gesture.started)*.45;
-    gesture.commit = distance >= Math.min(50,gesture.width*.16) || quickFlick;
+    gesture.commit = distance >= Math.min(38,gesture.width*.12) || quickFlick;
     if (gesture.commit && gesture.side.direction < 0) pauseRotation();
     settleSwipe(gesture);
   }
@@ -860,7 +820,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   }
   function cleanup() {
     if (closed) return;
-    closed = true; ++request; clearTimeout(autoplayTimer); clearSwipe(); cancelScene(); zoom.reset(); cancelAnimationFrame(frame); cancelAnimationFrame(layoutFrame); observer.disconnect(); headerObserver.disconnect();
+    closed = true; ++request; clearTimeout(autoplayTimer); clearSwipe(); cancelScene(); zoom.reset(); cancelAnimationFrame(frame); cancelAnimationFrame(layoutFrame); observer.disconnect();
     transition?.destroy(); cache.clear(); reduced.removeEventListener('change',motionPreferenceChanged); window.removeEventListener('keydown',keydown,true);
     mobile.removeEventListener('change',resize); window.removeEventListener('resize',resize); window.visualViewport?.removeEventListener('resize',resizeVisualViewport); overlay.remove();
     if (root) root.inert = oldInert;
@@ -875,7 +835,10 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   window.addEventListener('keydown',keydown,true); mobile.addEventListener('change',resize); window.addEventListener('resize',resize); window.visualViewport?.addEventListener('resize',resizeVisualViewport);
   overlay.addEventListener('click',event => { if (event.target === overlay) cleanup(); });
   stage.addEventListener('pointerdown',event => {
-    if (hasMobilePhotos()) { startSwipe(event); return; }
+    if (hasMobilePhotos()) {
+      if (event.pointerType !== 'touch') startSwipe(event);
+      return;
+    }
     if (group !== 'live' || busy || items.length < 2 || !drawing || zoom.isZoomed() || zoom.isPinching() || !event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
     drag = { id:event.pointerId, x:event.clientX, y:event.clientY, width:stage.clientWidth, horizontal:false };
     stage.setPointerCapture(event.pointerId);
@@ -886,7 +849,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
     if (!drag.horizontal) {
       if (Math.abs(dy)>8 && Math.abs(dy)>Math.abs(dx)) { cancelScene(); return; }
-      if (Math.abs(dx)<6 || Math.abs(dx)<Math.abs(dy)*1.3) return;
+      if (Math.abs(dx)<6 || Math.abs(dx)<=Math.abs(dy)) return;
       drag.horizontal = true;
     }
     const direction=dx<0 ? 1 : -1;
@@ -908,14 +871,29 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     // Touch can transfer implicit capture from a child to the slideshow.
     if (event.target === stage) releaseDrag(event,true);
   });
+  // WebKit may cancel a pointer gesture when a diagonally moving finger
+  // starts native scrolling. Claim only horizontal native touch moves on photos.
   stage.addEventListener('touchstart',event => {
     if (hasMobilePhotos()) {
-      if (event.touches.length > 1) { clearSwipe(); pauseRotation(); }
+      if (event.touches.length !== 1) { clearSwipe(); pauseRotation(); return; }
+      const touch = event.touches[0];
+      startSwipe({isPrimary:true,button:0,pointerId:'touch',target:event.target,clientX:touch.clientX,clientY:touch.clientY});
       return;
     }
     if (group !== 'live') startTouch = event.touches.length === 1 ? [event.touches[0].clientX,event.touches[0].clientY] : null;
   },{passive:true});
+  stage.addEventListener('touchmove',event => {
+    if (swipe?.id !== 'touch' || event.touches.length !== 1) return;
+    if (!event.cancelable) { releaseSwipe({pointerId:'touch'},true); return; }
+    updateSwipe(event.touches[0]);
+    if (swipe?.horizontal) event.preventDefault();
+  },{passive:false});
   stage.addEventListener('touchend',event => {
+    if (swipe?.id === 'touch') {
+      if (swipe.horizontal) updateSwipe(event.changedTouches[0]);
+      releaseSwipe({pointerId:'touch'});
+      return;
+    }
     if (hasMobilePhotos() || !startTouch || zoom.isZoomed() || zoom.isPinching()) {
       startTouch=null; return;
     }
@@ -923,7 +901,10 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.3) navigate(dx<0?1:-1);
     startTouch=null;
   },{passive:true});
-  stage.addEventListener('touchcancel',() => { startTouch=null; });
+  stage.addEventListener('touchcancel',() => {
+    if (swipe?.id === 'touch') releaseSwipe({pointerId:'touch'},true);
+    startTouch=null;
+  });
   effectCanvas.addEventListener('webglcontextlost',event => {
     event.preventDefault();
     transition=null;
@@ -935,11 +916,6 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     const [w,h] = size();
     if (!drawing || drawing.width !== w || drawing.height !== h) render();
   }); observer.observe(stage);
-  const headerObserver = new ResizeObserver(() => {
-    // Updated copy or loaded media may require repainting, but must not resize
-    // a popup that is already open.
-    resize();
-  }); headerObserver.observe(header);
   function link(label, href) {
     const url = new URL(href,assetBase);
     if (!['http:','https:',...(group==='press'?['mailto:']:[])].includes(url.protocol)) return;
@@ -968,13 +944,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       if (markup && (markup.match(/<[^>]+>/g) || []).every(tag=>/^<\/?(?:strong|em)>$/.test(tag))) node.innerHTML=markup;
       return node;
     };
-    const longCopy = paragraphs.join(' ').length > 700 && paragraphs.length > 1;
-    if (longCopy) {
-      details.append(paragraph(paragraphs[0]));
-      const more = el('details','tg-more'); more.append(el('summary','',group==='press'?(window.DennisLanguage?.current==='en'?'Read the full text':'Læs hele teksten'):'Læs mere om arrangementet'));
-      paragraphs.slice(1).forEach(text => more.append(paragraph(text)));
-      details.append(more);
-    } else paragraphs.forEach(text => details.append(paragraph(text)));
+    paragraphs.forEach(text => details.append(paragraph(text)));
     items = gallery?.images || entry.images || (entry.thumbnail && !entry.videoId ? [entry.thumbnail] : []);
     ({ images: items, descriptions } = thumbnailFirst(items, descriptions, entry.thumbnail));
     if (searchImage) {
@@ -997,13 +967,17 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       const youtube=el('a','tg-video-link','Se videoen på YouTube');
       youtube.href=`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
       youtube.target='_blank'; youtube.rel='noreferrer';
-      // Keep each video's own copy next to that video, after all photographs.
       const section=el('section','tg-video-section');section.dataset.videoId=videoId;
       section.setAttribute('aria-label',reviewedVideo?.title || video.title);
+      const isLead = group === 'music' && !leadVideo.hasChildNodes();
+      if (isLead) {
+        leadVideo.dataset.videoId = videoId;
+        leadVideo.append(videoFrame);
+        delete section.dataset.videoId;
+      } else section.append(videoFrame);
+      section.append(youtube);
       if(reviewed?.multiple)appendReviewedVideoText(section,reviewedVideo?.segments);
-      section.append(videoFrame,youtube);
-      if(items.length){section.classList.add('tg-video-after-images');viewer.append(section);}
-      else dialog.insertBefore(section,viewer);
+      viewer.append(section);
     }
     if (entry.popupHref) link(entry.popupLabel || 'Se linket ↗',entry.popupHref);
     const seen=new Set(entry.popupHref?[new URL(entry.popupHref,assetBase).href]:[]);
@@ -1016,7 +990,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       supplementary.append(credit);
     }
     if (entry.albumKey) {
-      const footer=el('footer','tg-album-footer');
+      const footer=el('div','tg-album-footer');
       const usedLinks=new Set();
       for (const part of gallery?.albumFooter || []) {
         if (/^(?:sum\s*[-–]\s*)?nakin\?/i.test(part.text) || /^(sum|nakin\?|land|STEV)\s*[-–]/.test(part.text)) continue;
@@ -1047,7 +1021,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       layout(); render();
     } else { stage.hidden=true; layout(); }
     dialog.style.visibility=''; close.focus({preventScroll:true});
-    if(options.initialVideo)requestAnimationFrame(()=>{
+    if(options.initialVideo && options.initialVideo!==leadVideo.dataset.videoId)requestAnimationFrame(()=>{
       const target=[...dialog.querySelectorAll('[data-video-id]')].find(node=>node.dataset.videoId===options.initialVideo);
       if(target)dialog.scrollTop+=target.getBoundingClientRect().top-dialog.getBoundingClientRect().top-60;
     });

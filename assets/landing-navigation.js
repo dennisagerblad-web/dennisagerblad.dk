@@ -1,4 +1,4 @@
-import { stopTimelineMotion } from './timeline-ui.js?v=20261129-timeline-landing';
+import { stopTimelineMotion } from './timeline-ui.js?v=20261129-timeline-popup-flow';
 
 const pages = new Map([
   ['/performance/bol-mig-i-mit-numsehul/', 'Bol Mig I Mit Numsehul'],

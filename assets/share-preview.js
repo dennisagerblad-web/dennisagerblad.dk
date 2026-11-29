@@ -1,8 +1,8 @@
 import {timelineEntryKey,timelineShareURL} from './timeline-share-state.js?v=20261029-photo-share-1';
 import {timelinePopupGroup} from './timeline-popup-content.js?v=20261022-popup-texts-1';
-import './timeline-position.js?v=20261129-timeline-landing';
-import { stopTimelineMotion } from './timeline-ui.js?v=20261129-timeline-landing';
-import { timelineEntries } from '../content/timeline/entries.js?v=20261129-timeline-landing';
+import './timeline-position.js?v=20261129-timeline-popup-flow';
+import { stopTimelineMotion } from './timeline-ui.js?v=20261129-timeline-popup-flow';
+import { timelineEntries } from '../content/timeline/entries.js?v=20261129-timeline-popup-flow';
 const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v5C6 8 3 12 3 20c3-5 6-7 11-7v5l8-7z"/></svg>';
 let activePanel;
 function closePanel() {
@@ -31,8 +31,6 @@ function add(dialog) {
   const refresh=()=>{details=info(dialog) || details;url.value=details.publicUrl;button.dataset.shareUrl=details.publicUrl;return details;};
   const button=document.createElement('button');button.type='button';button.className='site-share-button';button.innerHTML=icon+'<span>DEL</span>';button.setAttribute('aria-label','Del dette opslag');button.setAttribute('aria-expanded','false');
   const panel=document.createElement('div');panel.className='site-share-panel';panel.hidden=true;
-  const heading=document.createElement('strong');heading.textContent='Del dette opslag';
-  const description=document.createElement('p');description.textContent='Linket åbner direkte på dette opslag.';
   const url=document.createElement('input');url.readOnly=true;url.value=details.publicUrl;url.setAttribute('aria-label','Link til opslaget');
   const copy=document.createElement('button');copy.type='button';copy.textContent='Kopiér link';
   const status=document.createElement('p');status.className='site-share-status';status.setAttribute('role','status');
@@ -48,13 +46,18 @@ const key=new URLSearchParams(location.search).get('opslag');
 if(key){
  const entry=timelineEntries.find(e=>[e.date,e.category,e.title].join('|')===key || e.shareAliases?.includes(key));
  if(entry){
-  const group=entry.group==='media'?'press':entry.group;const names={live:'Scene',music:'Musik',art:'Kunst',word:'Ord',press:'Presse'};
+  const group=timelinePopupGroup(entry);const names={live:'Scene',music:'Musik',art:'Kunst',word:'Ord',press:'Presse'};
   let step=0,attempts=0;
   const timer=setInterval(()=>{
    if(++attempts>100){clearInterval(timer);return;}
    if(step===0){const b=[...document.querySelectorAll('.main-menu button,.face-menu button')].find(b=>b.classList.contains('menu-5')||(window.DennisLanguage?.sourceAttribute(b,'aria-label')||b.getAttribute('aria-label'))==='Tidslinje');if(b){b.click();step=1;}return;}
    if(step===1){const b=[...document.querySelectorAll('.timeline-groups button')].find(b=>(window.DennisLanguage?.sourceText(b)||b.textContent).trim()===names[group]);if(b){b.click();step=2;}return;}
-   const b=[...document.querySelectorAll('button.timeline-entry')].find(b=>(window.DennisLanguage?.sourceText(b)||b.textContent).includes(entry.title)&&b.querySelector(`time[datetime="${entry.date}"]`));
+   const b=[...document.querySelectorAll('button.timeline-entry')].find(button=>{
+    if (!button.querySelector(`time[datetime="${entry.date}"]`)) return false;
+    const title=button.querySelector('.life-description');
+    const text=(window.DennisLanguage?.sourceText(title) || title?.textContent)?.trim();
+    return text === entry.title || text === entry.shortTitle;
+   });
    if(b){
     const showEntry = () => {
       if (!b.isConnected) return;
