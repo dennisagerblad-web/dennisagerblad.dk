@@ -1,4 +1,4 @@
-import { timelineEntries } from '../content/timeline/entries.js?v=20261129-timeline-albums';
+import { timelineEntries } from '../content/timeline/entries.js?v=20261202-press-images';
 import { stopTimelineMotion } from './timeline-ui.js?v=20261129-timeline-popup-flow';
 
 const groups = ['live', 'music', 'art', 'word', 'press'];

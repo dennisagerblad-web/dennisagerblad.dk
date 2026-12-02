@@ -7,7 +7,7 @@ import {loadTimelineImage} from './timeline-image-loading.js?v=20261027-performa
 import { timelineDate } from './timeline-ui.js?v=20261129-timeline-popup-flow';
 import { attachPinchZoom } from './pinch-zoom.js?v=20261128-timeline-mobile-1';
 import { videoEmbedURL } from './video-embed-url.js?v=20261012-video-history-1';
-import { timelineEntries } from '../content/timeline/entries.js?v=20261129-timeline-albums';
+import { timelineEntries } from '../content/timeline/entries.js?v=20261202-press-images';
 import { timelinePopupParagraphs, timelinePopupGroup, timelineGalleryDetails } from './timeline-popup-content.js?v=20261022-popup-texts-1';
 let dataPromise;
 let closeActive;
@@ -21,7 +21,7 @@ const absolute = src => new URL(src, assetBase).href;
 const loadData = () => dataPromise ||= Promise.all([
   '../content/timeline/galleries.json?v=20261129-timeline-popup-flow',
   '../content/timeline/image-metadata.json?v=20261027-performance-quality-1',
-  '../content/timeline/popup-content.json?v=20261129-timeline-albums',
+  '../content/timeline/popup-content.json?v=20261202-press-images',
   '../content/timeline/video-texts.json?v=20261108-video-headings-1',
 ].map(async (path,index) => {
   for (let attempt=0;attempt<2;attempt++) {
@@ -953,6 +953,21 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       return node;
     };
     paragraphs.forEach(text => details.append(paragraph(text)));
+    const illustrationsByAnchor = new Map();
+    for (const {src, alt, kind, afterParagraph} of gallery?.articleImages || []) {
+      const anchor = (afterParagraph && details.children[afterParagraph - 1]) || title;
+      if (!illustrationsByAnchor.has(anchor)) {
+        const illustrations = el('div', 'tg-article-images');
+        anchor.after(illustrations);
+        illustrationsByAnchor.set(anchor, illustrations);
+      }
+      const image = el('img', 'tg-article-image');
+      image.src = absolute(src);
+      image.alt = alt;
+      image.decoding = 'async';
+      if (kind) image.dataset.kind = kind;
+      illustrationsByAnchor.get(anchor).append(image);
+    }
     items = gallery?.images || entry.images || (entry.thumbnail && !entry.videoId ? [entry.thumbnail] : []);
     ({ images: items, descriptions } = thumbnailFirst(items, descriptions, entry.thumbnail));
     if (searchImage) {

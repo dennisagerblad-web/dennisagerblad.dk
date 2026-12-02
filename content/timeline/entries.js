@@ -5555,7 +5555,7 @@ export const timelineEntries = [
     "year": 2006,
     "category": "Film",
     "title": "Shave Your Pet, backstage, Dunst-fest, København.",
-    "group": "media",
+    "group": "live",
     "href": "./archive/legacy/200_calendar/2006/06_07_08_shave_your_pet/backstage.html",
     "thumbnail": "./archive/timeline/video-thumbs/2006-07-08-shave-your-pet-backstage.jpg",
     "videoId": "Kswkim-4W2I",
@@ -5626,16 +5626,6 @@ export const timelineEntries = [
     "thumbnail": "./archive/legacy/200_calendar/2006/06_06_03_machine/2006_06_03_machine_02.jpg",
     "thumbnailFit": "contain",
     "thumbnailPreview": "./assets/timeline-thumbs/01c2120ec3f2fc00.webp"
-  },
-  {
-    "date": "2006-05-31",
-    "display": "31.05.2006",
-    "year": 2006,
-    "category": "Film",
-    "title": "Singing",
-    "group": "media",
-    "href": "./archive/legacy/200_calendar/2006/06_05_31_singing/dennis_agerblad.html",
-    "popupContent": false
   },
   {
     "date": "2006-05-11",
@@ -5774,22 +5764,12 @@ export const timelineEntries = [
     "thumbnailPreview": "./assets/timeline-thumbs/36a6389aad1b7ad4.webp"
   },
   {
-    "date": "2006-01-15",
-    "display": "15.01.2006",
-    "year": 2006,
-    "category": "Film",
-    "title": "Afterskiing",
-    "group": "media",
-    "href": "./archive/legacy/200_calendar/2006/06_01_15_afterskiing/dennis_agerblad_afterskiing.html",
-    "popupContent": false
-  },
-  {
     "date": "2005-12-01",
     "display": "01.12.2005",
     "year": 2005,
     "category": "Film",
     "title": "Welcome to Dunst med Dennis, Delores & Petruska, København.",
-    "group": "media",
+    "group": "live",
     "href": "./archive/legacy/200_calendar/2005/05_12_01_film_delores_petruska/fightclub.html",
     "thumbnail": "./archive/timeline/video-thumbs/2005-12-01-welcome-to-dunst.jpg",
     "videoId": "fKRDUmn7oT8",
@@ -5801,20 +5781,11 @@ export const timelineEntries = [
     "year": 2005,
     "category": "Film",
     "title": "Fightclub by Dennis & Delores, København.",
-    "group": "media",
+    "group": "live",
     "href": "./archive/legacy/200_calendar/2005/05_12_01_film_delores_petruska/dennis_agerblad.html",
     "thumbnail": "./archive/timeline/video-thumbs/2005-12-01-fightclub.jpg",
     "videoId": "jhwj9weiKrI",
     "thumbnailPreview": "./assets/timeline-thumbs/76778deefa890ad9.webp"
-  },
-  {
-    "date": "2005-11-15",
-    "display": "15.11.2005",
-    "year": 2005,
-    "category": "Film",
-    "title": "Different moods",
-    "group": "media",
-    "href": "./archive/legacy/200_calendar/2005/05_11_15_crying_film/dennis_agerblad.html"
   },
   {
     "date": "2005-10-25",
@@ -6435,8 +6406,8 @@ export const timelineEntries = [
     "title": "Dunst på tv i magasinet Citadel, København",
     "group": "media",
     "href": "./archive/legacy/200_calendar/2004/04_03_01_zulu_citadel/dennis_agerblad.html",
-    "thumbnail": "./archive/timeline/generated-thumbs/0e082265f873ea.jpg",
-    "thumbnailPreview": "./assets/timeline-thumbs/442c7690fd8b82da.webp"
+    "thumbnail": "./archive/legacy/200_calendar/2004/04_03_01_zulu_citadel/04_03_01_zulu_01.jpg",
+    "thumbnailFit": "contain"
   },
   {
     "date": "2004-02-03",
@@ -6619,9 +6590,8 @@ export const timelineEntries = [
     "title": "Homoparade en stor succes, BT, Copnehagen.",
     "group": "media",
     "href": "./archive/legacy/200_calendar/2003/03_08_17_bt/dennis_agerblad.html",
-    "thumbnail": "./archive/timeline/generated-thumbs/cd8299fd888a47.jpg",
-    "thumbnailFit": "contain",
-    "thumbnailPreview": "./assets/timeline-thumbs/e38866e3dbb59dbf.webp"
+    "thumbnail": "./archive/legacy/200_calendar/2003/03_08_17_bt/2003_august_bt_02.jpg",
+    "thumbnailFit": "contain"
   },
   {
     "date": "2003-08-16",
@@ -6872,9 +6842,8 @@ export const timelineEntries = [
     "title": "Månedens billede, Out & About GayNews, København.",
     "group": "media",
     "href": "./archive/legacy/200_calendar/2003/03_05_01_maanedens_foto/03_05_01.html",
-    "thumbnail": "./archive/timeline/generated-thumbs/d3e2d83f4ea1e9.jpg",
-    "thumbnailFit": "contain",
-    "thumbnailPreview": "./assets/timeline-thumbs/1e6e9ca25f1693f4.webp"
+    "thumbnail": "./archive/legacy/200_calendar/2003/03_05_01_maanedens_foto/03_05_01_maanedens_foto.jpg",
+    "thumbnailFit": "contain"
   },
   {
     "date": "2003-04-26",
@@ -6934,6 +6903,21 @@ export const timelineEntries = [
     "thumbnailPreview": "./assets/timeline-thumbs/6ebf214acc0b8e34.webp"
   },
   {
+    "date": "2003-03-01",
+    "display": "01.03.2003",
+    "year": 2003,
+    "category": "Presse",
+    "title": "Studio 54, Out & About, København.",
+    "group": "media",
+    "href": "./archive/legacy/200_calendar/2003/03_02_01_studio54/studio_54.html",
+    "thumbnail": "./archive/timeline/combined/B27-out_and_about_studio_54.png",
+    "thumbnailPreview": "./assets/timeline-thumbs/studio-54-2003-20261202.webp",
+    "thumbnailFit": "contain",
+    "shareAliases": [
+      "2003-02-01|Presse|Studio 54, Out & About, København."
+    ]
+  },
+  {
     "date": "2003-02-22",
     "display": "22.02.2003",
     "year": 2003,
@@ -6962,17 +6946,6 @@ export const timelineEntries = [
     "popupParagraphs": [
       "Ramona Macho, Johnny Warehouse, Puta og jeg delte flyers ud for vores næste fest Arty Farty. Mødte bland andre Sune Prahl Knudsen."
     ]
-  },
-  {
-    "date": "2003-02-01",
-    "display": "01.02.2003",
-    "year": 2003,
-    "category": "Presse",
-    "title": "Studio 54, Out & About, København.",
-    "group": "media",
-    "href": "./archive/legacy/200_calendar/2003/03_02_01_studio54/studio_54.html",
-    "thumbnail": "./archive/timeline/generated-thumbs/f22a0d08398b07.jpg",
-    "thumbnailPreview": "./assets/timeline-thumbs/05dece5ed3c1c7c0.webp"
   },
   {
     "date": "2003-02-01",
@@ -7118,9 +7091,9 @@ export const timelineEntries = [
     "title": "Dunst i Ungeren, Panbladet, København.",
     "group": "media",
     "href": "./archive/legacy/200_calendar/2002/02_12_01_pan_lefreak/pan.html",
-    "thumbnail": "./archive/timeline/generated-thumbs/4fa6508c35c34c.jpg",
+    "thumbnail": "./archive/timeline/combined/B23-presse_panbladet.png",
     "thumbnailFit": "contain",
-    "thumbnailPreview": "./assets/timeline-thumbs/4aaf11405b34bd97.webp"
+    "thumbnailPreview": "./assets/timeline-thumbs/dunst-i-ungeren-2002-20261202.webp"
   },
   {
     "date": "2002-11-16",
@@ -7164,8 +7137,8 @@ export const timelineEntries = [
     "title": "Kong Knud holdte hof, Panbladet, København.",
     "group": "media",
     "href": "./archive/legacy/200_calendar/2002/02_11_01_filmhuset/filmhuset_pan.html",
-    "thumbnail": "./archive/legacy/200_calendar/2002/02_11_01_filmhuset/presse_panbladet_04d.jpg",
-    "thumbnailPreview": "./assets/timeline-thumbs/895decdd2603a91b.webp"
+    "thumbnail": "./archive/legacy/200_calendar/2002/02_11_01_filmhuset/presse_panbladet_04a.jpg",
+    "thumbnailFit": "contain"
   },
   {
     "date": "2002-10-19",
@@ -7226,9 +7199,9 @@ export const timelineEntries = [
     "title": "Dunst... eller Brunst?, Panbladet, København.",
     "group": "media",
     "href": "./archive/legacy/200_calendar/2002/02_10_01_electro/electro_pan.html",
-    "thumbnail": "./archive/timeline/generated-thumbs/00853299659553.jpg",
+    "thumbnail": "./archive/timeline/combined/B37-presse_panbladet.png",
     "thumbnailFit": "contain",
-    "thumbnailPreview": "./assets/timeline-thumbs/21da7813316a2723.webp"
+    "thumbnailPreview": "./assets/timeline-thumbs/dunst-eller-brunst-2002-20261202.webp"
   },
   {
     "date": "2002-09-14",
@@ -7282,8 +7255,9 @@ export const timelineEntries = [
     "title": "Frøken Verden 2002, Panbladet, København.",
     "group": "media",
     "href": "./archive/legacy/200_calendar/2002/02_09_01_frk_verden/panbladet.html",
-    "thumbnail": "./archive/timeline/generated-thumbs/7a74295f6b3cd0.jpg",
-    "thumbnailPreview": "./assets/timeline-thumbs/4f6dac110ac2c3f0.webp"
+    "thumbnail": "./archive/timeline/combined/B14-presse_panbladet.png",
+    "thumbnailPreview": "./assets/timeline-thumbs/froeken-verden-2002-20261202.webp",
+    "thumbnailFit": "contain"
   },
   {
     "date": "2002-08-17",

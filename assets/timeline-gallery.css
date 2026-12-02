@@ -338,6 +338,17 @@ body .timeline-overlay iframe:is(.timeline-video-player,.tg-video) { outline:non
 .tg-album-nav button { border:0; padding:8px 12px; color:inherit; background:#ffffff18; border-radius:6px; cursor:pointer; font:inherit; }
 .tg-album-nav button[aria-current="page"] { background:#ffffff36; }
 
+.tg-article-images { display:grid; justify-items:start; gap:12px; margin:14px 0; }
+.tg-article-image { display:block; max-width:min(100%,360px); height:auto; }
+.tg-article-image[data-kind="logo"] { max-height:145px; object-fit:contain; }
+.tg-article-image[data-kind="cover"] { width:min(33vw,180px); }
+.timeline-shell img:is([src$="/kanal_dunst_logo.png"],[src$="/a2fe9f856b8ec9b2.webp"],[data-image-fallback$="/kanal_dunst_logo.png"]) {
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+  filter:drop-shadow(0 5px 7px #0009);
+}
+
 /* Reviewed copy uses the shared popup font, padding and scrolling template. */
 .tg-reviewed-copy { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; line-height:1.45; margin:0 0 16px; }
 .tg-video-text-heading { font-weight:600; }
