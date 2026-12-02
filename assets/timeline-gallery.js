@@ -19,7 +19,7 @@ export function selectTimelineSearchImage(entry, src) {
 const assetBase = new URL('../', import.meta.url);
 const absolute = src => new URL(src, assetBase).href;
 const loadData = () => dataPromise ||= Promise.all([
-  '../content/timeline/galleries.json?v=20261129-timeline-popup-flow',
+  '../content/timeline/galleries.json?v=20261202-dr-podcast',
   '../content/timeline/image-metadata.json?v=20261027-performance-quality-1',
   '../content/timeline/popup-content.json?v=20261202-press-images',
   '../content/timeline/video-texts.json?v=20261108-video-headings-1',
