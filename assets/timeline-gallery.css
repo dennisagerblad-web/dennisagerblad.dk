@@ -1,6 +1,6 @@
 /* Shared Timeline popup template and slideshow transitions. */
 .tg-overlay { z-index:10000; padding:32px; background:#09090bea; backdrop-filter:blur(12px); }
-.tg-dialog { --tg-dialog-background:#171719; position:relative; width:min(90vw,1200px); max-height:calc(100dvh - 64px); overflow:auto; overscroll-behavior:contain; background:var(--tg-dialog-background); color:#fff; border:0; border-radius:9px; box-shadow:0 24px 100px #0009; }
+.tg-dialog { --tg-dialog-background:#171719; position:relative; max-height:calc(100dvh - 64px); overflow:auto; overscroll-behavior:contain; background:var(--tg-dialog-background); color:#fff; border:0; border-radius:9px; box-shadow:0 24px 100px #0009; }
 .tg-overlay[data-theme="live"] .tg-dialog { --tg-dialog-background:#410c12; }
 .tg-overlay[data-theme="art"] .tg-dialog { --tg-dialog-background:#452c0c; }
 .tg-overlay[data-theme="live"] .tg-stage { background:#410c12; }
@@ -252,6 +252,7 @@
   box-sizing:border-box;
   border-radius:16px;
   padding:20px;
+  width:820px;
   max-width:calc(100vw - 64px);
   max-height:calc(100dvh - 64px);
   overflow:auto;
@@ -339,6 +340,7 @@ body .timeline-overlay iframe:is(.timeline-video-player,.tg-video) { outline:non
 .tg-album-nav button[aria-current="page"] { background:#ffffff36; }
 
 .tg-article-images { display:grid; justify-items:start; gap:12px; margin:14px 0; }
+.tg-dialog:not([data-mobile-controls]) .tg-article-images { justify-items:center; }
 .tg-article-image { display:block; max-width:min(100%,360px); height:auto; }
 .tg-article-image[data-kind="logo"] { max-height:145px; object-fit:contain; }
 .tg-article-image[data-kind="cover"] { width:min(33vw,180px); }

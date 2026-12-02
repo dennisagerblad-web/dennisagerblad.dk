@@ -21,7 +21,7 @@ const absolute = src => new URL(src, assetBase).href;
 const loadData = () => dataPromise ||= Promise.all([
   '../content/timeline/galleries.json?v=20261202-dr-podcast',
   '../content/timeline/image-metadata.json?v=20261027-performance-quality-1',
-  '../content/timeline/popup-content.json?v=20261202-press-images',
+  '../content/timeline/popup-content.json?v=20261202-popup-desktop',
   '../content/timeline/video-texts.json?v=20261108-video-headings-1',
 ].map(async (path,index) => {
   for (let attempt=0;attempt<2;attempt++) {
@@ -460,7 +460,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       }
     }
     if (timelineMobile) {
-      for (const property of ['width','max-height']) dialog.style.removeProperty(property);
+      dialog.style.removeProperty('max-height');
       for (const property of ['height','aspect-ratio']) stage.style.removeProperty(property);
       layoutKey = null;
       return;
@@ -470,14 +470,10 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     const key=`${vw}:${Math.round(vh)}`;
     if (contentReady && layoutKey===key) return;
     const maxH=vh-64;
-    const maxW=Math.min(vw-64,1200);
-    const hasVideo=Boolean(dialog.querySelector('.video-frame'));
-    const ratio=galleryRatio(items,media);
-    const width=Math.min(maxW,Math.max(Math.min(580,maxW),(maxH-120)*(hasVideo ? 16/9 : ratio)+40));
-    dialog.style.width=`${Math.floor(width)}px`;
     dialog.style.maxHeight=`${Math.floor(maxH)}px`;
     if (items.length) {
-      stage.style.height=`${Math.round(Math.min((width-40)/ratio,maxH*.78))}px`;
+      const ratio=galleryRatio(items,media);
+      stage.style.height=`${Math.round(Math.min(stage.clientWidth/ratio,maxH*.78))}px`;
       stage.style.aspectRatio='auto';
     }
     if (contentReady) layoutKey=key;
