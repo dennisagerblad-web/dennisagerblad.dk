@@ -540,7 +540,7 @@ document.addEventListener('pointerup',releaseRoomGesture);
 document.addEventListener('pointercancel',releaseRoomGesture);
 document.addEventListener('click',event=>{if(performance.now()<suppressClickUntil&&event.target.closest('.art-room')){event.preventDefault();event.stopImmediatePropagation();}},true);
 
-import { installArtViewer } from './art-viewer.js?v=20261129-artwork-keyboard';
+import { installArtViewer } from './art-viewer.js?v=20261205-art-swipe';
 installArtViewer({getVersion:()=>selectedVersion,homography});
 
 update();
