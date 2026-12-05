@@ -344,6 +344,8 @@ body .timeline-overlay iframe:is(.timeline-video-player,.tg-video) { outline:non
 .tg-article-image { display:block; max-width:min(100%,360px); height:auto; }
 .tg-article-image[data-kind="logo"] { max-height:145px; object-fit:contain; }
 .tg-article-image[data-kind="cover"] { width:min(33vw,180px); }
+.tg-article-image-link { display:block; width:calc(100% / 3); }
+.tg-article-image-link .tg-article-image { width:100%; max-width:100%; }
 .timeline-shell img:is([src$="/kanal_dunst_logo.png"],[src$="/a2fe9f856b8ec9b2.webp"],[data-image-fallback$="/kanal_dunst_logo.png"]) {
   border-radius:0;
   box-shadow:none;

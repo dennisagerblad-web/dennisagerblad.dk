@@ -7,7 +7,7 @@ import {loadTimelineImage} from './timeline-image-loading.js?v=20261027-performa
 import { timelineDate } from './timeline-ui.js?v=20261129-timeline-popup-flow';
 import { attachPinchZoom } from './pinch-zoom.js?v=20261128-timeline-mobile-1';
 import { videoEmbedURL } from './video-embed-url.js?v=20261012-video-history-1';
-import { timelineEntries } from '../content/timeline/entries.js?v=20261202-press-images';
+import { timelineEntries } from '../content/timeline/entries.js?v=20261205-timeline-cookie';
 import { timelinePopupParagraphs, timelinePopupGroup, timelineGalleryDetails } from './timeline-popup-content.js?v=20261022-popup-texts-1';
 let dataPromise;
 let closeActive;
@@ -19,9 +19,9 @@ export function selectTimelineSearchImage(entry, src) {
 const assetBase = new URL('../', import.meta.url);
 const absolute = src => new URL(src, assetBase).href;
 const loadData = () => dataPromise ||= Promise.all([
-  '../content/timeline/galleries.json?v=20261202-dr-podcast',
+  '../content/timeline/galleries.json?v=20261205-timeline-cookie',
   '../content/timeline/image-metadata.json?v=20261027-performance-quality-1',
-  '../content/timeline/popup-content.json?v=20261202-kalt-logo',
+  '../content/timeline/popup-content.json?v=20261205-timeline-cookie',
   '../content/timeline/video-texts.json?v=20261108-video-headings-1',
 ].map(async (path,index) => {
   for (let attempt=0;attempt<2;attempt++) {
@@ -74,17 +74,17 @@ export const galleryEffects = Object.freeze({
 export const timelineEffects = Object.freeze({ live:'Morph', art:'Paint', press:'Contrast' });
 
 // Use all available space while preserving the complete photograph.
-export function containRect(imageWidth, imageHeight, frameWidth, frameHeight) {
-  const scale = Math.min(frameWidth / imageWidth, frameHeight / imageHeight);
+export function containRect(imageWidth, imageHeight, frameWidth, frameHeight, maxScale = Infinity) {
+  const scale = Math.min(frameWidth / imageWidth, frameHeight / imageHeight, maxScale);
   const width = imageWidth * scale, height = imageHeight * scale;
   return [(frameWidth-width)/2, (frameHeight-height)/2, width, height];
 }
 
-// The widest photograph determines the desktop envelope for the whole series.
-// Portrait photographs still fit in full, without changing the popup per slide.
-export function galleryRatio(items, media, viewportRatio = 4/3) {
-  const ratios = items.map(src => media[src]).filter(m => m?.width > 0 && m?.height > 0).map(m => m.width / m.height);
-  return ratios.length ? Math.max(...ratios) : 4/3;
+// Reserve space for the tallest fitted slide and keep it stable during the slideshow.
+export function desktopGalleryHeight(items, media, width, maxHeight, ratio) {
+  const heights = items.map(src => media[src]).filter(image => image?.width > 0 && image?.height > 0)
+    .map(image => Math.min(image.width, width) * (ratio ? 1/ratio : image.height/image.width));
+  return Math.min(maxHeight, heights.length ? Math.max(...heights) : width * .75);
 }
 
 // One envelope for the entire slideshow, independent of the selected slide.
@@ -138,7 +138,12 @@ function blurredBackdrop(image, w, h) {
   return canvas;
 }
 
-function compose(image, w, h, useBackdrop, displayRatio, background, alignTop = false) {
+function photoRect(image, width, height, displayRatio, maxScale) {
+  const imageHeight = displayRatio ? image.naturalWidth / displayRatio : image.naturalHeight;
+  return containRect(image.naturalWidth,imageHeight,width,height,maxScale);
+}
+
+function compose(image, w, h, useBackdrop, displayRatio, background, alignTop, maxScale) {
   const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d');
   const pixelRatio = Math.min(devicePixelRatio || 1, 2);
@@ -152,8 +157,7 @@ function compose(image, w, h, useBackdrop, displayRatio, background, alignTop = 
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, w, h);
   }
-  // Fit the sharp photograph to the available frame, also for smaller originals.
-  const [x,y,iw,ih] = containRect(displayRatio || image.naturalWidth,displayRatio ? 1 : image.naturalHeight,frameWidth,frameHeight);
+  const [x,y,iw,ih] = photoRect(image,frameWidth,frameHeight,displayRatio,maxScale);
   ctx.drawImage(image,x*pixelRatio,alignTop ? 0 : y*pixelRatio,iw*pixelRatio,ih*pixelRatio);
   return canvas;
 }
@@ -368,7 +372,6 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
   }, () => { cancelScene(); startTouch = null; pauseRotation(); }, false, () => !mobile.matches);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const cache = new Map();
-  const compositeSources = new Map();
   const hasMobilePhotos = () => dialog.hasAttribute('data-mobile-layout');
   const shouldBackdrop = () => items.length > 1 && !hasMobilePhotos();
   const portraitPhotoFlow = () => hasMobilePhotos() && portraitMobile.matches;
@@ -378,7 +381,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     // seen after the effect, so the exposed sides blend with the gallery.
     const landscape = hasMobilePhotos() && !portraitMobile.matches;
     const background = landscape ? getComputedStyle(stage).backgroundColor : topBackground;
-    return compose(image,width,height,shouldBackdrop(),displayRatio,background,Boolean(topBackground));
+    return compose(image,width,height,shouldBackdrop(),displayRatio,background,Boolean(topBackground), mobile.matches ? Infinity : 1);
   }
 
   function applyMobileLayout(enabled) {
@@ -440,8 +443,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
         canvas.height=parts.reduce((height,part)=>height+part.naturalHeight,0);
         const ctx=canvas.getContext('2d'); let top=0;
         for (const part of parts) { ctx.drawImage(part,0,top); top+=part.naturalHeight; }
-        const source=canvas.toDataURL(); compositeSources.set(src,source);
-        return load(source);
+        return load(canvas.toDataURL());
       })
       : load(absolute(src))).catch(error=>{cache.delete(src);throw error;}));
     return cache.get(src);
@@ -472,8 +474,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     const maxH=vh-64;
     dialog.style.maxHeight=`${Math.floor(maxH)}px`;
     if (items.length) {
-      const ratio=galleryRatio(items,media);
-      stage.style.height=`${Math.round(Math.min(stage.clientWidth/ratio,maxH*.78))}px`;
+      stage.style.height=`${Math.round(desktopGalleryHeight(items,media,stage.clientWidth,maxH*.78,displayRatio))}px`;
       stage.style.aspectRatio='auto';
     }
     if (contentReady) layoutKey=key;
@@ -482,15 +483,13 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     const r = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1,2);
     return [Math.max(1,Math.round(r.width*dpr)),Math.max(1,Math.round(r.height*dpr))];
   }
-  function paint(composition, loadedSource) {
+  function paint(composition, image) {
     poster.width = composition.width; poster.height = composition.height;
     poster.getContext('2d').drawImage(composition,0,0); drawing = composition;
-    zoomImage.src = loadedSource || compositeSources.get(items[index]) || absolute(items[index]);
-    if (displayRatio) {
-      const rect=stage.getBoundingClientRect();
-      const [left,top,width,height]=containRect(displayRatio,1,rect.width,rect.height);
-      Object.assign(zoomImage.style,{inset:'auto',left:`${left}px`,top:`${top}px`,width:`${width}px`,height:`${height}px`,objectFit:'fill'});
-    }
+    zoomImage.src = image.currentSrc || image.src;
+    const rect=stage.getBoundingClientRect();
+    const [left,top,width,height]=photoRect(image,rect.width,rect.height,displayRatio,mobile.matches ? Infinity : 1);
+    Object.assign(zoomImage.style,{inset:'auto',left:`${left}px`,top:`${top}px`,width:`${width}px`,height:`${height}px`,objectFit:'fill'});
     dialog.dataset.galleryImage=items[index] || '';
     const description=descriptions[index] || media[items[index]]?.description;
     poster.setAttribute('aria-label',`${typeof description==='string' && description.trim() ? description.trim() : title.textContent} — billede ${index+1} af ${items.length}`);
@@ -524,7 +523,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       const [width, height] = size();
       const composition = !session.photoHeights && session.after.width === width && session.after.height === height
         ? session.after : composePhoto(session.image,width,height);
-      paint(composition, session.source); announce();
+      paint(composition, session.image); announce();
     }
     effectCanvas.classList.remove('is-active');
     scene = null; busy = false; stage.setAttribute('aria-busy','false'); prefetch();
@@ -590,7 +589,6 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       const before = session.photoHeights || !drawing
         ? composePhoto(currentImage,w,height,topBackground) : drawing;
       session.after = composePhoto(image,w,height,topBackground);
-      session.source = image.currentSrc || image.src;
       session.image = image;
       if (before.width === w && before.height === height && !reduced.matches) {
         transition ||= createTransition(effectCanvas);
@@ -641,7 +639,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     if (commit) {
       index = side.index;
       setMobilePhotoRatio(side.image);
-      paint(side.layer,side.image.currentSrc || side.image.src);
+      paint(side.layer,side.image);
       announce();
       prefetch();
     }
@@ -771,7 +769,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       }
       const composed = composePhoto(image,w,h);
       status.hidden = true; poster.hidden = false;
-      paint(composed, image.currentSrc || image.src); announce();
+      paint(composed, image); announce();
       if (direction && before && before.width === w && before.height === h && !reduced.matches) {
         transition ||= createTransition(effectCanvas);
         if (transition) {
@@ -933,7 +931,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     if (closed) return;
     related=data.related || {};
     const gallery = data.entries?.[entry.contentKey || `${entry.date}|${entry.category}|${entry.title}`];
-    media = displayRatio ? Object.fromEntries(Object.entries(data.media || {}).map(([src,record])=>[src,{...record,width:displayRatio*1000,height:1000}])) : data.media || {}; descriptions=Array.isArray(gallery?.imageDescriptions)?gallery.imageDescriptions:[];
+    media = data.media || {}; descriptions=Array.isArray(gallery?.imageDescriptions)?gallery.imageDescriptions:[];
     composites=gallery?.composites || {};
     title.textContent = entry.title;
     const linkLabels=new Set((gallery?.links || []).flatMap(item=>[item.href,item.label]).filter(text=>/^(https?:|www\.)/.test(text)));
@@ -950,7 +948,7 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
     };
     paragraphs.forEach(text => details.append(paragraph(text)));
     const illustrationsByAnchor = new Map();
-    for (const {src, alt, kind, afterParagraph} of gallery?.articleImages || []) {
+    for (const {src, alt, kind, afterParagraph, href, label} of gallery?.articleImages || []) {
       const anchor = (afterParagraph && details.children[afterParagraph - 1]) || title;
       if (!illustrationsByAnchor.has(anchor)) {
         const illustrations = el('div', 'tg-article-images');
@@ -962,7 +960,17 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       image.alt = alt;
       image.decoding = 'async';
       if (kind) image.dataset.kind = kind;
-      illustrationsByAnchor.get(anchor).append(image);
+      const illustrations = illustrationsByAnchor.get(anchor);
+      const url = href && new URL(href, assetBase);
+      if (url && ['http:', 'https:'].includes(url.protocol)) {
+        const coverLink = el('a','tg-article-image-link');
+        coverLink.href = url.href;
+        if (label) coverLink.setAttribute('aria-label', label);
+        coverLink.target = '_blank';
+        coverLink.rel = 'noreferrer';
+        coverLink.append(image);
+        illustrations.append(coverLink);
+      } else illustrations.append(image);
     }
     items = gallery?.images || entry.images || (entry.thumbnail && !entry.videoId ? [entry.thumbnail] : []);
     ({ images: items, descriptions } = thumbnailFirst(items, descriptions, entry.thumbnail));
@@ -983,18 +991,20 @@ export function openTimelineGallery(entry, group, theme = {}, options = {}) {
       const video=el('iframe','tg-video'); video.src=videoEmbedURL(videoId);
       video.title=reviewedVideo?.title || entry.videoTitle || entry.title; video.loading='lazy'; video.referrerPolicy='strict-origin-when-cross-origin'; video.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; video.allowFullscreen=true;
       const videoFrame=el('div','video-frame');videoFrame.append(video);
-      const youtube=el('a','tg-video-link','Se videoen på YouTube');
-      youtube.href=`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
-      youtube.target='_blank'; youtube.rel='noreferrer';
       const section=el('section','tg-video-section');section.dataset.videoId=videoId;
       section.setAttribute('aria-label',reviewedVideo?.title || video.title);
-      const isLead = group === 'music' && !leadVideo.hasChildNodes();
+      const isLead = (group === 'music' || gallery?.leadVideo === true) && !leadVideo.hasChildNodes();
       if (isLead) {
         leadVideo.dataset.videoId = videoId;
         leadVideo.append(videoFrame);
         delete section.dataset.videoId;
       } else section.append(videoFrame);
-      section.append(youtube);
+      if (gallery?.showVideoLinks !== false) {
+        const youtube=el('a','tg-video-link','Se videoen på YouTube');
+        youtube.href=`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+        youtube.target='_blank'; youtube.rel='noreferrer';
+        section.append(youtube);
+      }
       if(reviewed?.multiple)appendReviewedVideoText(section,reviewedVideo?.segments);
       viewer.append(section);
     }

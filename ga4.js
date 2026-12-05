@@ -224,7 +224,7 @@
       <div class="content">
         <h2 id="cookie-title" tabindex="-1">Cookies</h2>
         <div id="cookie-copy">
-          <p>Vi vil gerne se hvordan folk klikker sig rundt på siden.</p>
+          <p>Jeg vil gerne se, hvordan folk klikker sig rundt på siden.</p>
           <p>Du kan ændre dit valg under Cookies nederst på forsiden.</p>
           <a href="https://policies.google.com/technologies/partner-sites?hl=da" target="_blank" rel="noopener noreferrer">Sådan behandler Google oplysninger</a>
         </div>
@@ -236,6 +236,27 @@
     </dialog><button type="button" class="settings" hidden>Cookies</button>`;
     banner = root.querySelector('dialog');
     preferenceButton = root.querySelector('.settings');
+    const [purpose, settingsHelp] = banner.querySelectorAll('#cookie-copy p');
+    const policy = banner.querySelector('#cookie-copy a');
+    const [reject, accept] = banner.querySelectorAll('.actions button');
+    const danishCopy = [purpose, settingsHelp, policy, reject, accept].map(node => node.textContent);
+    const englishCopy = [
+      'I would like to see how people navigate the website.',
+      'You can change your choice under Cookies at the bottom of the homepage.',
+      'How Google uses information',
+      'Reject cookies',
+      'Accept cookies',
+    ];
+    function setCookieLanguage(language) {
+      const english = language === 'en';
+      host.lang = english ? 'en' : 'da';
+      [purpose, settingsHelp, policy, reject, accept].forEach((node, index) => {
+        node.textContent = (english ? englishCopy : danishCopy)[index];
+      });
+      policy.href = `https://policies.google.com/technologies/partner-sites?hl=${host.lang}`;
+    }
+    setCookieLanguage(window.DennisLanguage?.current || document.documentElement.lang);
+    window.addEventListener('dennis-language-change', event => setCookieLanguage(event.detail.language));
     root.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.choice)));
     preferenceButton.addEventListener('click', show);
     banner.addEventListener('cancel', event => event.preventDefault());

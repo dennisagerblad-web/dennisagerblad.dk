@@ -3846,13 +3846,14 @@ export const timelineEntries = [
     "display": "18.04.2012",
     "year": 2012,
     "category": "Anmeldelse",
-    "title": "Anmeldelse af Lyd + Litteratur Festival, dag 1 – Overspring.dk",
+    "title": "Lyd + Litteratur Festival, dag 1 – Overspring.dk",
     "group": "press",
     "href": "./archive/legacy/200_calendar/2012/2012_04_18_overspring/index.html",
     "thumbnail": "./archive/timeline/generated-thumbs/8b1466c5adef96.jpg",
     "thumbnailPreview": "./assets/timeline-thumbs/04c040ca30d373e4.webp",
     "shareAliases": [
-      "2012-04-18|Anmeldelse|af Lyd+litteratur Festival, Overspring.dk"
+      "2012-04-18|Anmeldelse|af Lyd+litteratur Festival, Overspring.dk",
+      "2012-04-18|Anmeldelse|Anmeldelse af Lyd + Litteratur Festival, dag 1 – Overspring.dk"
     ],
     "archiveCompactHeading": true
   },
@@ -4585,11 +4586,17 @@ export const timelineEntries = [
     "display": "03.06.2010",
     "year": 2010,
     "category": "Liveoptræden",
-    "title": "Jeg optrådte med mit band til Distortion i København.",
+    "title": "Distortion, København",
     "group": "live",
     "href": "./archive/legacy/200_calendar/2010/10_06_02_distortion/index.html",
     "thumbnail": "./archive/timeline/generated-thumbs/5ea4ffb9d7dc27.jpg",
-    "thumbnailPreview": "./assets/timeline-thumbs/4c5c41deb186a038.webp"
+    "thumbnailPreview": "./assets/timeline-thumbs/4c5c41deb186a038.webp",
+    "popupParagraphs": [
+      "Dennis Agerblad Band optrådte. Vi var Tove Hansen, Delores Düchess LaCour, Søde CAR O'lina og Dennis Agerblad, Rosa Lux var DJ."
+    ],
+    "shareAliases": [
+      "2010-06-03|Liveoptræden|Jeg optrådte med mit band til Distortion i København."
+    ]
   },
   {
     "date": "2010-05-20",
@@ -5039,12 +5046,18 @@ export const timelineEntries = [
     "display": "06.09.2008",
     "year": 2008,
     "category": "Optræden",
-    "title": "Færøsk Transvestit, Co-Lab, Nørre Søgade 17, København",
+    "title": "Co-Lab, Nørre Søgade 17, København",
     "group": "live",
     "href": "./archive/legacy/200_calendar/2008/08_09_06_co-lab_performance/performance.html",
     "thumbnail": "./archive/timeline/generated-thumbs/7c1e86a1605be4.jpg",
     "thumbnailFit": "contain",
-    "thumbnailPreview": "./assets/timeline-thumbs/89c2f4075f95832c.webp"
+    "thumbnailPreview": "./assets/timeline-thumbs/89c2f4075f95832c.webp",
+    "popupParagraphs": [
+      "Jeg optrådte som Færøsk grønsags transvestit."
+    ],
+    "shareAliases": [
+      "2008-09-06|Optræden|Færøsk Transvestit, Co-Lab, Nørre Søgade 17, København"
+    ]
   },
   {
     "date": "2008-08-28",
@@ -5214,12 +5227,18 @@ export const timelineEntries = [
     "display": "18.07.2008",
     "year": 2008,
     "category": "Liveoptræden",
-    "title": "Min duo \"maður:glotti\" Live på \"G! mini Festival\", Gøtu, Færøerne.",
+    "title": "maður:glotti, G! Festival, Gøtu, Færøerne",
     "group": "live",
     "href": "./archive/legacy/200_calendar/2008/08_07_18_madurglotti/08_07_18_madurglotti_live.html",
     "thumbnail": "./archive/timeline/generated-thumbs/520a6dcd767d0f.jpg",
-    "shortTitle": "maður:glotti live, G! mini Festival, Gøtu.",
-    "thumbnailPreview": "./assets/timeline-thumbs/b3a76a042311c402.webp"
+    "thumbnailPreview": "./assets/timeline-thumbs/b3a76a042311c402.webp",
+    "popupParagraphs": [
+      "I forbindelse med udgivelsen af vores 3. album land gav Terji Krossteig og jeg koncert som duoen maður:glotti.",
+      "Fotos: Mureldur og Barbara Vang og Benjamin Rasmussen."
+    ],
+    "shareAliases": [
+      "2008-07-18|Liveoptræden|Min duo \"maður:glotti\" Live på \"G! mini Festival\", Gøtu, Færøerne."
+    ]
   },
   {
     "date": "2008-07-17",
@@ -5296,7 +5315,7 @@ export const timelineEntries = [
     "display": "04.04.2008",
     "year": 2008,
     "category": "Liveoptræden",
-    "title": "Jeg optrådte med mit band på Camp X i Frederiksberg.",
+    "title": "Camp X, Frederiksberg",
     "group": "live",
     "href": "./archive/legacy/200_calendar/2008/08_04_04_camp_x/camp_x.html",
     "thumbnail": "./archive/legacy/200_calendar/2008/08_04_04_camp_x/flyer_02.jpg",
@@ -5304,6 +5323,9 @@ export const timelineEntries = [
     "details": "Dennis Agerblad Band bestod denne gang af: Tove Hansen, Delores Düchess LaCour og Gina La Mirage. Fotos: Freddy Hagen.",
     "popupParagraphs": [
       "Dennis Agerblad Band bestod denne gang af: Tove Hansen, Delores Düchess LaCour og Gina La Mirage. Fotos: Freddy Hagen."
+    ],
+    "shareAliases": [
+      "2008-04-04|Liveoptræden|Jeg optrådte med mit band på Camp X i Frederiksberg."
     ]
   },
   {
@@ -5351,8 +5373,6 @@ export const timelineEntries = [
       "./archive/timeline/performance/2007-12-15-10.webp",
       "./archive/legacy/200_calendar/2007/07_12_15_broken_mirror/flyer.jpg"
     ],
-    "creditName": "Freddy",
-    "creditPrefix": "Fotos:",
     "popupParagraphs": [
       "Broken Mirror Records hold en udgivelsesfest. Jeg sang \"Everytime.\" På billederne ses: Nat Zyrik, Alexis, Miss Fish, Hairwerk Hugh Mongous i rød og Andreas Tange Lange både for og bag. Fotos: Freddy Hagen. På flyeren er det Nikolaj Tange Lange."
     ],
@@ -5435,7 +5455,12 @@ export const timelineEntries = [
     "group": "live",
     "href": "./archive/legacy/200_calendar/2007/07_09_15_sabaah_dunst/dennis_agerblad.html",
     "thumbnail": "./archive/timeline/generated-thumbs/323950d046c556.jpg",
-    "thumbnailPreview": "./assets/timeline-thumbs/cac0f8b3bc8c0b0f.webp"
+    "thumbnailPreview": "./assets/timeline-thumbs/cac0f8b3bc8c0b0f.webp",
+    "popupParagraphs": [
+      "dunst og Sabaah holdt en fælles bryllupsfest.",
+      "På billederne ses: Petruska, Søde Car O’lina, Rosa Lux og Dennis Agerblad.",
+      "Fotos: Freddy Hagen."
+    ]
   },
   {
     "date": "2007-08-24",
@@ -6047,11 +6072,17 @@ export const timelineEntries = [
     "display": "31.12.2004",
     "year": 2004,
     "category": "Liveoptræden",
-    "title": "Dunst-nytårsfest til \"Homophobia\", Kinzo Club, Berlin.",
+    "title": "\"Homophobia\", dunst-Nytårsfest, Kinzo Club, Berlin",
     "group": "live",
     "href": "./archive/legacy/200_calendar/2004/04_12_31_homophobia_newyear/dennis_agerblad.html",
     "thumbnail": "./archive/legacy/200_calendar/2004/04_12_31_homophobia_newyear/IMG_4541.jpg",
-    "thumbnailPreview": "./assets/timeline-thumbs/38ca76a64fd5257f.webp"
+    "thumbnailPreview": "./assets/timeline-thumbs/38ca76a64fd5257f.webp",
+    "popupParagraphs": [
+      "Der var stort dunst show med dunst dj's."
+    ],
+    "shareAliases": [
+      "2004-12-31|Liveoptræden|Dunst-nytårsfest til \"Homophobia\", Kinzo Club, Berlin."
+    ]
   },
   {
     "date": "2004-12-18",
